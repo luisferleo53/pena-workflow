@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Negocios Peña — Bandeja unificada</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --azul: #0060b1;
+      --azul-dark: #004a89;
+      --verde: #49c32c;
+      --verde-dark: #3aa322;
+      --verde-soft: #e6f7df;
+      --azul-soft: #e8f1f9;
+      --ink: #222c34;
+      --ink-2: #3d4a55;
+      --muted: #545454;
+      --muted-2: #7e7e7e;
+      --bg: #ffffff;
+      --bg-2: #f6f9fa;
+      --bg-3: #f1f4f7;
+      --border: #dce4ea;
+      --border-soft: #eaeef0;
+      --rojo: #c8302b;
+      --amber: #ffc100;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    body {
+      font-family: var(--sans);
+      background: var(--bg-3);
+      color: var(--ink); padding: 20px 18px 60px;
+    }
+    h1, h2, h3, h4 { color: var(--ink); font-weight: 700; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    .topbar {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 22px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(34,44,52,0.04);
+    }
+    .topbar .brand { display: flex; align-items: center; gap: 12px; }
+    .topbar .logo-frame { width: 44px; height: 44px; background: var(--bg); padding: 2px; border: 1px solid var(--border); border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .topbar .logo-frame img { width: 100%; height: auto; }
+    .topbar h1 { font-size: 17px; color: var(--ink); }
+    .topbar .sub { font-size: 10.5px; color: var(--muted-2); letter-spacing: 1.4px; font-weight: 600; text-transform: uppercase; }
+
+    .top-stats { display: flex; gap: 22px; margin-left: auto; }
+    .top-stat { text-align: center; }
+    .top-stat .v { font-size: 19px; font-weight: 700; color: var(--azul); line-height: 1; }
+    .top-stat .l { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 4px; font-weight: 600; }
+
+    /* Filtros */
+    .filter-row {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 18px; margin-bottom: 14px;
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+    .filter-row .label { font-size: 11px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; margin-right: 4px; font-weight: 700; }
+    .num-pill {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 12px; background: var(--bg-3);
+      border: 1px solid var(--border); border-radius: 18px;
+      font-size: 12px; color: var(--ink-2); cursor: pointer; font-weight: 500;
+    }
+    .num-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .num-pill.active { background: var(--azul); color: white; border-color: var(--azul); font-weight: 700; }
+    .num-pill .count { font-family: var(--mono); font-size: 11px; opacity: 0.85; }
+    .tag-pill {
+      padding: 6px 11px; background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: 18px; font-size: 11.5px; color: var(--ink-2); cursor: pointer; font-weight: 500;
+    }
+    .tag-pill.active { background: var(--verde); color: white; border-color: var(--verde); font-weight: 700; }
+
+    /* Layout */
+    .inbox { display: grid; grid-template-columns: 360px 1fr; gap: 14px; min-height: 600px; }
+    @media (max-width: 920px) { .inbox { grid-template-columns: 1fr; } }
+
+    /* Lista de conversaciones */
+    .conv-list { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .conv-list-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg-3);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .conv-list-head h3 { font-size: 13px; color: var(--ink); }
+    .conv-list-head .count { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .conv-list-body { flex: 1; overflow-y: auto; max-height: 700px; }
+
+    .conv {
+      display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; padding: 12px 14px;
+      align-items: start; border-bottom: 1px solid var(--border-soft);
+      cursor: pointer; transition: background 0.15s; position: relative;
+    }
+    .conv:hover { background: var(--bg-2); }
+    .conv.selected { background: var(--azul-soft); }
+    .conv.selected::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--azul); }
+    .conv .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: white; flex-shrink: 0;
+      position: relative;
+    }
+    .conv .avatar .src-dot {
+      position: absolute; bottom: -2px; right: -2px;
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg);
+    }
+    .conv .body { min-width: 0; }
+    .conv .top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .conv .name { font-size: 13px; color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv .time { font-size: 10.5px; color: var(--muted-2); flex-shrink: 0; font-family: var(--mono); }
+    .conv .preview { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+    .conv .preview .you { color: var(--azul); font-weight: 600; }
+    .conv .tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+    .conv .tag { font-size: 9.5px; padding: 2px 7px; border-radius: 8px; letter-spacing: 0.4px; text-transform: uppercase; font-weight: 700; }
+    .conv .tag.t-school { background: var(--azul-soft); color: var(--azul); }
+    .conv .tag.t-mayor { background: var(--verde-soft); color: var(--verde-dark); }
+    .conv .tag.t-oficina { background: #fff4d6; color: #a17c00; }
+    .conv .tag.t-recur { background: var(--bg-3); color: var(--ink); border: 1px solid var(--border); }
+    .conv .tag.t-new { background: var(--rojo); color: white; }
+    .conv .meta-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; color: var(--muted-2); font-family: var(--mono); }
+    .conv .unread {
+      background: var(--rojo); color: white;
+      width: 20px; height: 20px; border-radius: 50%;
+      font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; align-self: center; flex-shrink: 0;
+    }
+
+    /* Vista de conversación */
+    .chat-view { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--bg-3);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .chat-head .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--azul); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px;
+    }
+    .chat-head .info { flex: 1; min-width: 0; }
+    .chat-head .info h3 { font-size: 14.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .chat-head .info h3 .src {
+      font-size: 9.5px; padding: 2px 8px; border-radius: 10px;
+      background: var(--azul-soft); color: var(--azul);
+      letter-spacing: 0.5px; text-transform: uppercase; font-weight: 700;
+    }
+    .chat-head .info .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 10px; }
+    .chat-head .actions { display: flex; gap: 7px; }
+    .chat-head .action-btn {
+      width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted-2);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+      transition: all 0.15s;
+    }
+    .chat-head .action-btn:hover { color: var(--azul); border-color: var(--azul); }
+
+    .chat-area { display: grid; grid-template-columns: 1fr 240px; gap: 0; min-height: 470px; }
+    @media (max-width: 1080px) { .chat-area { grid-template-columns: 1fr; } .customer { display: none; } }
+
+    .chat-body {
+      padding: 16px 18px; background: var(--bg-3);
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 470px; overflow-y: auto;
+    }
+    .msg { max-width: 75%; padding: 9px 13px; border-radius: 8px; font-size: 13px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .msg .time { font-size: 10px; color: rgba(34,44,52,0.4); margin-left: 8px; float: right; margin-top: 3px; }
+    .msg.client { align-self: flex-start; background: var(--bg); color: var(--ink); border-top-left-radius: 0; border: 1px solid var(--border); }
+    .msg.agent { align-self: flex-end; background: var(--verde-soft); color: var(--ink); border-top-right-radius: 0; border: 1px solid rgba(73,195,44,0.30); }
+    .msg.agent .label { font-size: 9.5px; color: var(--verde-dark); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; text-transform: uppercase; }
+    .msg.human { align-self: flex-end; background: var(--azul); color: white; border-top-right-radius: 0; }
+    .msg.human .label { font-size: 9.5px; color: rgba(255,255,255,0.85); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; text-transform: uppercase; }
+    .msg.system {
+      align-self: center; background: rgba(255,193,0,0.15); color: #846100;
+      font-size: 11px; padding: 5px 12px; border-radius: 12px; max-width: 90%;
+      text-align: center; font-style: italic;
+    }
+
+    .chat-foot {
+      background: var(--bg-3); border-top: 1px solid var(--border);
+      padding: 10px 14px; display: flex; gap: 10px; align-items: center;
+    }
+    .chat-foot .takeover {
+      flex: 1; background: var(--amber); color: var(--ink); padding: 10px 16px;
+      border: none; border-radius: 4px; font-weight: 700; font-size: 12.5px;
+      cursor: pointer; letter-spacing: 0.3px;
+    }
+    .chat-foot .send-btn {
+      background: var(--azul); color: white; padding: 10px 22px;
+      border: none; border-radius: 4px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+
+    /* Customer side panel */
+    .customer { background: var(--bg); border-left: 1px solid var(--border); padding: 16px 16px; overflow-y: auto; max-height: 540px; }
+    .customer .sec { margin-bottom: 16px; }
+    .customer .sec-label { font-size: 9.5px; color: var(--azul); letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 6px; font-weight: 700; }
+    .customer .field { font-size: 12px; color: var(--ink); line-height: 1.55; }
+    .customer .field b { color: var(--azul); font-weight: 700; }
+    .customer .field .sub { color: var(--muted-2); font-size: 11px; display: block; }
+    .customer .history-item { padding: 8px 0; border-bottom: 1px dashed var(--border-soft); font-size: 11.5px; color: var(--ink-2); }
+    .customer .history-item:last-child { border-bottom: none; }
+    .customer .history-item .when { color: var(--muted-2); font-family: var(--mono); font-size: 10px; }
+    .customer .history-item .what { display: block; margin-top: 2px; }
+    .customer .conv-tag { font-size: 10px; padding: 3px 9px; border-radius: 10px; letter-spacing: 0.4px; font-weight: 700; text-transform: uppercase; }
+
+    .footer-note { font-size: 12px; color: var(--muted-2); text-align: center; padding: 18px; border-top: 1px dashed var(--border); margin-top: 14px; font-style: italic; max-width: 80ch; margin-left: auto; margin-right: auto; }
+    .footer-note strong { color: var(--azul); font-style: normal; font-weight: 700; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-frame"><img src="../assets/np-logo.jpg" alt="Negocios Peña"></div>
+        <div>
+          <h1>Bandeja unificada</h1>
+          <div class="sub">3 LÍNEAS WHATSAPP · UNA SOLA VISTA</div>
+        </div>
+      </div>
+      <div class="top-stats">
+        <div class="top-stat"><div class="v">47</div><div class="l">Abiertas</div></div>
+        <div class="top-stat"><div class="v">12</div><div class="l">Sin leer</div></div>
+        <div class="top-stat"><div class="v">2'18"</div><div class="l">Resp. media</div></div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="label">Línea:</span>
+      <div class="num-pill active"><span class="dot" style="background:#0060b1"></span>Todas <span class="count">(47)</span></div>
+      <div class="num-pill"><span class="dot" style="background:#0060b1"></span>+51 994 232 144 <span class="count">(19)</span></div>
+      <div class="num-pill"><span class="dot" style="background:#49c32c"></span>+51 994 038 712 <span class="count">(16)</span></div>
+      <div class="num-pill"><span class="dot" style="background:#c8302b"></span>+51 998 255 285 <span class="count">(12)</span></div>
+      <span style="border-left: 1px solid var(--border); padding-left: 12px; margin-left: 8px; display: flex; gap: 6px;">
+        <span class="tag-pill active">Sin atender</span>
+        <span class="tag-pill">Lista escolar</span>
+        <span class="tag-pill">Mayorista</span>
+        <span class="tag-pill">Recurrente</span>
+      </span>
+    </div>
+
+    <div class="inbox">
+
+      <!-- LISTA -->
+      <div class="conv-list">
+        <div class="conv-list-head">
+          <h3>Conversaciones</h3>
+          <span class="count">12 sin leer</span>
+        </div>
+        <div class="conv-list-body">
+
+          <div class="conv selected">
+            <div class="avatar" style="background:#0060b1">RC<span class="src-dot" style="background:#0060b1"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Rosa Córdova</span><span class="time">18:47</span></div>
+              <div class="preview"><span class="you">▸ Tú:</span> Lista Salesiano 3° primaria — código NP-2026-4738</div>
+              <div class="tags"><span class="tag t-school">LISTA</span><span class="tag t-new">NUEVA</span></div>
+              <div class="meta-row">+51 944 215 887 · línea 1</div>
+            </div>
+            <div class="unread">3</div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#3aa322">CV<span class="src-dot" style="background:#49c32c"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Col. Vallesol — Karla</span><span class="time">14:22</span></div>
+              <div class="preview">Buenas, les paso la lista de 4° y 5° de secundaria…</div>
+              <div class="tags"><span class="tag t-mayor">MAYORISTA</span><span class="tag t-school">COLEGIO</span></div>
+              <div class="meta-row">+51 938 472 100 · línea 2 · 18h sin atender</div>
+            </div>
+            <div class="unread">2</div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#a17c00">JM<span class="src-dot" style="background:#c8302b"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">José Mendoza (Notaría)</span><span class="time">13:08</span></div>
+              <div class="preview">¿Tienen carpetas archivadores oficio? Necesito 30…</div>
+              <div class="tags"><span class="tag t-oficina">OFICINA</span><span class="tag t-recur">RECURRENTE</span></div>
+              <div class="meta-row">+51 968 311 245 · cliente desde 2022 · 14 pedidos</div>
+            </div>
+            <div class="unread">1</div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#004a89">MS<span class="src-dot" style="background:#0060b1"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">María Silva</span><span class="time">12:54</span></div>
+              <div class="preview"><span class="you">▸ Tú:</span> Tu reserva NP-2026-4720 está lista — pasa por Chulucanas</div>
+              <div class="tags"><span class="tag t-school">LISTA</span></div>
+              <div class="meta-row">resuelta por agente · respondió OK</div>
+            </div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#c8302b">RP<span class="src-dot" style="background:#49c32c"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Roberto Palacios (Const. RP)</span><span class="time">11:30</span></div>
+              <div class="preview">¿Manejan facturación a 30 días para empresas?</div>
+              <div class="tags"><span class="tag t-mayor">MAYORISTA</span><span class="tag t-oficina">OFICINA</span></div>
+              <div class="meta-row">+51 999 412 700 · derivado al humano</div>
+            </div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#3aa322">AT<span class="src-dot" style="background:#c8302b"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Ana Torres</span><span class="time">10:15</span></div>
+              <div class="preview"><span class="you">▸ Tú:</span> Crayones x24 Layconsa — S/ 9.80. ¿Te paso 2 cajas?</div>
+              <div class="tags"><span class="tag t-school">LISTA</span></div>
+              <div class="meta-row">+51 945 882 110 · línea 3</div>
+            </div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#0060b1">LC<span class="src-dot" style="background:#0060b1"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Lucía Castro</span><span class="time">09:48</span></div>
+              <div class="preview">Gracias, todo perfecto, mi hijo súper contento con los crayones</div>
+              <div class="tags"><span class="tag t-school">LISTA</span></div>
+              <div class="meta-row">cerrada · pedido NP-2026-4691</div>
+            </div>
+          </div>
+
+          <div class="conv">
+            <div class="avatar" style="background:#a17c00">DA<span class="src-dot" style="background:#49c32c"></span></div>
+            <div class="body">
+              <div class="top-row"><span class="name">Diego Aguilar (Inmob. Norte)</span><span class="time">ayer</span></div>
+              <div class="preview">Confirmado, pasamos a recoger viernes 9am</div>
+              <div class="tags"><span class="tag t-mayor">MAYORISTA</span><span class="tag t-recur">RECURRENTE</span></div>
+              <div class="meta-row">factura emitida · pedido S/ 1,840</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CHAT VIEW -->
+      <div class="chat-view">
+
+        <div class="chat-head">
+          <div class="avatar">RC</div>
+          <div class="info">
+            <h3>Rosa Córdova <span class="src">LÍNEA 1 · +51 994 232 144</span></h3>
+            <div class="meta">
+              <span>📞 +51 944 215 887</span>
+              <span>🆕 Cliente nueva</span>
+              <span>📍 Detectado: Piura ciudad</span>
+            </div>
+          </div>
+          <div class="actions">
+            <div class="action-btn" title="Etiquetar">🏷</div>
+            <div class="action-btn" title="Asignar a">👤</div>
+            <div class="action-btn" title="Ver historial">📋</div>
+          </div>
+        </div>
+
+        <div class="chat-area">
+          <div class="chat-body">
+            <div class="msg system">Lun 13 may · 18:42 · contacto guardado · etiqueta auto: lista escolar</div>
+            <div class="msg client">Buenas, quería saber si tienen los útiles del Salesiano 3ro de primaria para mi hijo<span class="time">18:42</span></div>
+            <div class="msg agent">
+              <span class="label">🤖 Agente IA</span>
+              ¡Buenas tardes! Bienvenida a Negocios Peña 📚 Claro que sí, manejamos las listas de los colegios. ¿Me pasas la lista del Salesiano 3° — foto o texto — y te armo la cotización?<span class="time">18:43</span>
+            </div>
+            <div class="msg client">[📎 lista_utiles.jpg]<span class="time">18:43</span></div>
+            <div class="msg system">Lista procesada · 24 ítems · 21 en Mercado Modelo · 3 en Chulucanas</div>
+            <div class="msg agent">
+              <span class="label">🤖 Agente IA</span>
+              Listo Rosa, te armé la cotización. 21 de 24 ítems en Mercado Modelo, 3 en Chulucanas que trasladamos mañana. Total S/ 146.60. ¿Consolido todo en Mercado Modelo o llevas hoy lo que hay?<span class="time">18:45</span>
+            </div>
+            <div class="msg client">La A, consolidar todo<span class="time">18:46</span></div>
+            <div class="msg agent">
+              <span class="label">🤖 Agente IA</span>
+              ¡Perfecto! Reserva creada: <strong>NP-2026-4738</strong>. Pasa mañana desde la 1pm por Mercado Modelo. Pago en caja al recoger.<span class="time">18:46</span>
+            </div>
+            <div class="msg client">Una pregunta — ¿también forran los cuadernos?<span class="time">18:47</span></div>
+            <div class="msg system">⚠ Mensaje fuera del flujo del agente · derivado a humano</div>
+          </div>
+
+          <div class="customer">
+            <div class="sec">
+              <div class="sec-label">CLIENTE</div>
+              <div class="field"><b>Rosa Córdova</b><span class="sub">+51 944 215 887</span><span class="sub">Cliente desde hoy · 1ª compra</span></div>
+            </div>
+            <div class="sec">
+              <div class="sec-label">ETIQUETAS</div>
+              <div class="field" style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="conv-tag" style="background:var(--azul-soft); color:var(--azul);">LISTA</span>
+                <span class="conv-tag" style="background:var(--verde-soft); color:var(--verde-dark);">SALESIANO</span>
+                <span class="conv-tag" style="background:var(--bg-3); color:var(--ink); border:1px solid var(--border);">3° PRIM</span>
+              </div>
+            </div>
+            <div class="sec">
+              <div class="sec-label">RESERVAS ACTIVAS</div>
+              <div class="history-item">
+                <span class="when">NP-2026-4738 · hoy 18:46</span>
+                <span class="what"><b>S/ 146.60</b> · 24 ítems · recoge mañana</span>
+              </div>
+            </div>
+            <div class="sec">
+              <div class="sec-label">HISTORIAL DE MENSAJES</div>
+              <div class="history-item"><span class="when">Hoy 18:42-18:47</span><span class="what">Línea 1 · lista Salesiano 3°</span></div>
+            </div>
+            <div class="sec">
+              <div class="sec-label">NOTAS DEL EQUIPO</div>
+              <div class="field" style="font-size:11.5px; color:var(--muted-2); font-style:italic;">— Sin notas todavía —</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-foot">
+          <button class="takeover">👤 Atender yo · pausar agente</button>
+          <button class="send-btn">Responder ✉</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <p class="footer-note">
+      <strong>Cómo funciona:</strong> los 3 números (línea 1, 2 y 3) siguen recibiendo mensajes desde fuera — los clientes no notan cambio. Por dentro, todos llegan a esta bandeja única. El equipo ve <em>quién</em> escribe, <em>desde qué línea</em>, <em>qué pidió la última vez</em> y <em>qué le respondió el agente</em>. Si algo se sale del flujo del bot, se deriva al humano que esté de turno — sin perderse el mensaje.
+    </p>
+
+  </div>
+</body>
+</html>

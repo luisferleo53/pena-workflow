@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Negocios Peña — Workflow</title>
+  <style>
+    /* =========================================================
+       ENTREGABLE WORKFLOW · marca editorial casa de libros
+       Paleta papel crema + tinta verde-botella + ocre · serif Georgia
+       OFFLINE-FIRST · logo = imagen local; sin CDN.
+       ========================================================= */
+    :root {
+      --bg:#1a2530; --bg2:#232f37; --elev:#10181f; --ink:#e8ddc0; --ink2:#d6ccb4; --muted:#a59980;
+      --primary:#d4a857; --primary-h:#c79847; --accent:#b8862e; --accent-2:#d4a857; --accent-soft:rgba(184,134,46,0.20);
+      --border:rgba(184,134,46,0.22); --border-soft:rgba(184,134,46,0.12); --on-primary:#1e2a26; --dark:#0c1411; --dark2:#16201d;
+      --ok:#7fae8e; --bookred:#d4886a;
+      --r-sm:2px; --r-md:3px; --r-lg:6px; --r-xl:8px;
+      --fh:Georgia, "Times New Roman", "Bitstream Charter", serif;
+      --fb:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --fm:ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:var(--fb); line-height:1.65; color:var(--ink2); -webkit-font-smoothing:antialiased;
+      background-color:var(--bg);
+      background-image:
+        radial-gradient(ellipse at 85% 0%, rgba(212,168,87,0.10), transparent 55%),
+        radial-gradient(ellipse at 0% 100%, rgba(184,134,46,0.08), transparent 60%),
+        linear-gradient(160deg, #1a2530 0%, #222c34 50%, #2d3a45 100%);
+      background-attachment:fixed;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.92  0 0 0 0 0.72  0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      opacity: 0.35;
+    }
+    .layout, .fs-btn { position: relative; z-index: 1; }
+    h1,h2,h3,h4 { font-family:var(--fh); font-weight:400; line-height:1.18; letter-spacing:-0.005em; color:var(--ink); }
+    img { display:block; max-width:100%; }
+
+    .layout { display:grid; grid-template-columns:288px 1fr; min-height:100vh; }
+
+    /* ===== SIDEBAR ===== */
+    aside.sidebar { background:rgba(12,20,17,0.50); backdrop-filter:blur(6px); border-right:1px solid var(--border); padding:26px 24px 30px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+    aside.sidebar .wf-logo { width:138px; height:auto; margin-bottom:14px; filter:brightness(0) invert(1) opacity(0.92); }
+    aside.sidebar .doc-kicker { font-family:var(--fb); font-size:10px; letter-spacing:2.4px; color:var(--accent-2); text-transform:uppercase; margin-bottom:6px; font-weight:600; }
+    aside.sidebar .doc-for { font-family:var(--fh); font-size:21px; font-weight:400; font-style:italic; color:#fff8e6; line-height:1.2; }
+    aside.sidebar .doc-meta { font-family:var(--fb); font-size:11px; color:var(--muted); margin-top:4px; margin-bottom:22px; font-style:italic; }
+    .bp-h { display:block; width:100%; height:14px; color:var(--accent); opacity:.6; margin:18px 0; }
+    aside.sidebar nav.toc { margin-bottom:6px; }
+    aside.sidebar nav.toc .toc-label, aside.sidebar .links-block .links-label { font-family:var(--fb); font-size:10px; font-weight:700; letter-spacing:2px; color:var(--muted); margin-bottom:13px; text-transform:uppercase; }
+    aside.sidebar nav.toc a { display:flex; align-items:center; gap:12px; padding:10px 11px; margin-bottom:3px; color:rgba(232,221,192,0.78); text-decoration:none; font-size:14px; font-family:var(--fh); border-radius:var(--r-sm); border-left:2px solid transparent; transition:all .15s ease; }
+    aside.sidebar nav.toc a:hover, aside.sidebar nav.toc a.active { background:rgba(212,168,87,0.12); color:#fff8e6; border-left-color:var(--accent); font-style:italic; }
+    aside.sidebar nav.toc a .num { font-family:var(--fh); font-style:italic; font-size:14px; color:var(--accent-2); letter-spacing:0; width:22px; }
+    aside.sidebar .links-block ul { list-style:none; }
+    aside.sidebar .links-block li { margin-bottom:7px; }
+    aside.sidebar .links-block a { color:rgba(232,221,192,0.78); text-decoration:none; font-size:13px; display:flex; align-items:center; gap:8px; line-height:1.4; }
+    aside.sidebar .links-block a:hover { color:var(--accent-2); text-decoration:underline; }
+    aside.sidebar .links-block a::before { content:"›"; color:var(--accent); font-weight:700; }
+    aside.sidebar .side-foot { margin-top:24px; padding-top:16px; border-top:1px dashed var(--border); font-family:var(--fm); font-size:9.5px; letter-spacing:1.4px; color:var(--muted); text-transform:uppercase; line-height:1.7; }
+    aside.sidebar .side-foot b { color:var(--accent-2); }
+
+    /* ===== MAIN ===== */
+    main.deck { padding:0; }
+
+    /* ===== COVER ===== */
+    section.cover { position:relative; overflow:hidden; padding:74px 56px 64px; border-bottom:2px solid var(--accent); background: radial-gradient(ellipse at 88% 12%, rgba(212,168,87,0.18), transparent 50%), linear-gradient(160deg, #1a2530 0%, #2d3a45 100%); }
+    section.cover::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--accent); opacity:0.6; }
+    section.cover .cv-shapes { position:absolute; right:-4%; top:50%; transform:translateY(-50%); width:520px; max-width:54%; opacity:.14; color:var(--accent-2); pointer-events:none; }
+    section.cover .cv-shapes svg { width:100%; height:auto; }
+    section.cover .cv-grid { position:absolute; inset:0; background-image: repeating-linear-gradient(0deg, transparent 0 32px, rgba(212,168,87,0.06) 32px 33px); pointer-events:none; opacity:0.6; }
+    section.cover .cv-inner { position:relative; max-width:1080px; }
+    section.cover .wf-logo { width:118px; height:auto; margin-bottom:22px; }
+    section.cover .cv-kicker { font-family:var(--fm); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    section.cover .cv-kicker::before { content:''; width:34px; height:1px; background:var(--accent); }
+    section.cover h1 { font-size:clamp(38px,5.8vw,64px); line-height:1.08; letter-spacing:-0.015em; margin-bottom:12px; font-weight:400; font-style:italic; color:#fff8e6; }
+    section.cover h1::after { content:''; display:block; width:120px; height:2px; background:var(--accent); margin-top:18px; }
+    section.cover .cv-sub { font-family:var(--fh); font-size:clamp(16px,2.1vw,22px); font-style:italic; font-weight:400; color:var(--accent-2); margin-bottom:22px; letter-spacing:0.005em; }
+    section.cover .cv-sub .dot { color:var(--accent); margin:0 8px; }
+    section.cover .cv-lead { font-size:16.5px; color:rgba(232,221,192,0.78); max-width:88ch; margin-bottom:28px; line-height:1.65; }
+    section.cover .cv-meta { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-family:var(--fm); font-size:12px; color:var(--muted); }
+    section.cover .cv-meta .pill { border:1px solid rgba(184,134,46,0.30); border-radius:999px; padding:5px 12px; background:rgba(255,255,255,0.04); color:rgba(232,221,192,0.85); }
+    section.cover .cv-meta .pill b { color:var(--accent-2); }
+    section.cover .wf-logo { filter:brightness(0) invert(1) opacity(0.92); }
+    section.cover .cv-bar { height:2px; margin-top:32px; background:linear-gradient(90deg, var(--accent) 0%, var(--primary) 100%); max-width:520px; opacity:0.7; }
+
+    /* ===== SLIDES ===== */
+    section.slide { position:relative; max-width:980px; margin:38px auto; padding:0; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--r-md); box-shadow:0 1px 0 rgba(0,0,0,0.20), 0 14px 40px rgba(0,0,0,0.25); overflow:hidden; backdrop-filter:blur(4px); }
+    section.slide > .slide-pad { padding:54px 60px 58px; position:relative; }
+    section.slide .slide-accent { height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-2) 80%); }
+    section.slide .bignum { position:absolute; top:36px; right:48px; font-family:var(--fh); font-weight:400; font-style:italic; font-size:140px; color:var(--accent-2); opacity:.12; line-height:1; user-select:none; letter-spacing:-0.04em; }
+    section.slide .section-num { display:inline-flex; align-items:center; gap:14px; font-family:var(--fb); font-size:11px; font-weight:600; letter-spacing:2.6px; color:var(--accent-2); text-transform:uppercase; margin-bottom:18px; }
+    section.slide .section-num::before { content:''; width:32px; height:1px; background:var(--accent); }
+    section.slide h1 { font-size:clamp(30px,3.9vw,42px); font-weight:400; font-style:italic; letter-spacing:-0.01em; margin-bottom:14px; color:#fff8e6; }
+    section.slide h2 { font-size:25px; font-weight:400; margin:44px 0 8px; color:#fff8e6; }
+    section.slide h2::after { content:''; display:block; width:50px; height:1px; background:var(--accent); margin-top:10px; opacity:0.7; }
+    section.slide h2 + .hint { margin-top:14px; margin-bottom:14px; }
+    section.slide h3 { font-size:19px; font-weight:500; margin:24px 0 12px; color:var(--accent-2); }
+    section.slide .subtitle { font-size:17px; color:rgba(232,221,192,0.78); margin-bottom:32px; line-height:1.7; max-width:62ch; font-family:var(--fh); font-style:italic; font-weight:400; }
+    section.slide p { margin-bottom:14px; color:rgba(232,221,192,0.78); max-width:66ch; }
+    section.slide strong { font-weight:600; color:#fff8e6; }
+    section.slide ul, section.slide ol { margin:0 0 16px 22px; }
+    section.slide li { margin-bottom:7px; color:rgba(232,221,192,0.78); }
+    .hint { color:var(--muted); font-size:13px; }
+    .sub-divider { display:block; width:100%; height:14px; color:var(--accent); opacity:.45; margin:34px 0 24px; }
+
+    .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity:1; transform:translateY(0); }
+
+    /* ===== STAT GRID ===== */
+    .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0; }
+    @media (max-width:700px){ .stat-grid { grid-template-columns:repeat(2,1fr); } }
+    .stat { background:transparent; border-top:1px solid var(--accent); border-bottom:1px solid var(--border); padding:22px 14px 18px; text-align:center; transition:all .2s ease; position:relative; }
+    .stat:hover { border-top-color:var(--primary); }
+    .stat .num { font-family:var(--fh); font-size:42px; font-weight:400; font-style:italic; color:var(--primary); display:block; line-height:1.05; letter-spacing:-0.015em; }
+    .stat .lbl { font-family:var(--fb); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1.4px; margin-top:8px; font-weight:600; }
+
+    /* ===== SCORE VISUAL ===== */
+    .score-visual { background:linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(184,134,46,0.08) 100%); border:1px solid var(--border); border-radius:var(--r-lg); padding:26px 28px; margin:24px 0; position:relative; overflow:hidden; }
+    .score-visual::before { content:''; position:absolute; right:-30px; top:-30px; width:130px; height:130px; border-radius:50%; background:radial-gradient(circle, rgba(184,134,46,0.16), transparent 65%); }
+    .score-visual .lead { font-size:15.5px; color:var(--ink2); margin-bottom:18px; max-width:66ch; position:relative; }
+    .score-visual .lead strong { font-weight:600; color:var(--ink); }
+    .score-bar-row { display:flex; gap:16px; align-items:center; position:relative; }
+    .score-bar-wrap { flex:1; }
+    .score-bar { height:12px; background:rgba(122,138,128,0.16); border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .score-bar-fill { height:100%; background:linear-gradient(90deg, var(--primary) 0%, var(--accent) 55%, var(--accent-2) 100%); border-radius:999px; width:0; transition:width 1.5s cubic-bezier(0.22,0.61,0.36,1); }
+    .score-label { font-family:var(--fm); font-size:10px; color:var(--muted); letter-spacing:.5px; white-space:nowrap; }
+    .score-visual .interpret { font-size:13.5px; color:var(--muted); margin-top:16px; font-style:italic; position:relative; }
+
+    /* ===== FINDINGS ===== */
+    .findings { display:flex; flex-direction:column; gap:9px; margin:14px 0 0; }
+    .finding { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; transition:all .2s ease; }
+    .finding.open { border-color:var(--primary); box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    .finding-head { display:flex; align-items:center; gap:14px; padding:15px 18px; cursor:pointer; user-select:none; }
+    .finding-num { width:30px; height:30px; border-radius:50%; background:transparent; border:1px solid var(--accent); color:var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-weight:400; font-size:14px; flex-shrink:0; transition:all .2s ease; }
+    .finding.open .finding-num { background:var(--primary); color:var(--on-primary); }
+    .finding-title { flex:1; font-family:var(--fh); font-weight:500; font-size:15px; color:var(--ink); }
+    .finding-toggle { width:22px; color:var(--muted); transition:transform .2s ease; }
+    .finding.open .finding-toggle { transform:rotate(180deg); color:var(--primary); }
+    .finding-body { max-height:0; overflow:hidden; transition:max-height .35s ease; padding:0 18px; }
+    .finding.open .finding-body { max-height:560px; padding-bottom:18px; }
+    .finding-body p { font-size:14px; color:var(--ink2); max-width:none; }
+
+    /* ===== QUICK WINS ===== */
+    .quick-wins { margin:18px 0; }
+    .qw { display:grid; grid-template-columns:64px 1fr; gap:16px; padding:14px 18px; background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:var(--r-md); margin-bottom:9px; align-items:center; transition:transform .2s ease; }
+    .qw:hover { transform:translateX(2px); }
+    .qw.b { border-left-color:var(--primary); }
+    .qw-tag { font-family:var(--fb); font-size:10.5px; font-weight:700; letter-spacing:1.4px; color:var(--accent); text-align:center; padding:6px 4px; background:rgba(184,134,46,0.10); border-radius:var(--r-sm); border:1px solid rgba(184,134,46,0.25); text-transform:uppercase; }
+    .qw.b .qw-tag { color:var(--primary); background:rgba(0,0,0,0.10); }
+    .qw-text { font-size:14px; color:var(--ink2); }
+    .qw-text strong { font-weight:600; color:var(--ink); }
+
+    /* ===== DEMOS ===== */
+    .demo-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:0; margin-bottom:26px; transition:box-shadow .25s ease; overflow:hidden; position:relative; }
+    .demo-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); }
+    .demo-card:hover { box-shadow:0 12px 30px rgba(0,0,0,0.10); }
+    .demo-card .demo-top { padding:24px 26px 0; }
+    .demo-card .demo-tagrow { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .demo-card .demo-badge { width:34px; height:34px; border-radius:50%; background:transparent; border:1.5px solid var(--accent); color:var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-weight:400; font-size:16px; flex-shrink:0; }
+    .demo-card .demo-tag { font-family:var(--fb); font-size:10.5px; font-weight:600; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+    .demo-card h3 { margin:0 0 12px; font-size:23px; font-weight:400; font-style:italic; color:var(--ink); letter-spacing:-0.005em; }
+    .demo-card .demo-body { color:var(--ink2); font-size:14.5px; }
+    .demo-card .demo-body ul { margin-top:8px; }
+    .demo-card .demo-body p { max-width:68ch; }
+    .demo-card .demo-actions { padding:0 26px 14px; }
+    .demo-card .open-link { display:inline-flex; align-items:center; gap:8px; padding:10px 22px; background:var(--primary); color:var(--on-primary); text-decoration:none; border-radius:var(--r-sm); font-family:var(--fb); font-size:13px; font-weight:600; letter-spacing:0.3px; transition:all .2s ease; }
+    .demo-card .open-link:hover { background:var(--primary-h); transform:translateY(-1px); }
+    .demo-card .demo-frame-wrap { padding:0 26px; }
+    .demo-card iframe { width:100%; height:680px; border:1px solid var(--border); border-radius:var(--r-md); background:white; display:block; }
+    .demo-card .demo-foot { padding:12px 26px 22px; font-size:13px; font-style:italic; color:var(--muted); }
+
+    /* ===== TIMELINE / PHASES ===== */
+    .timeline { position:relative; padding-left:34px; margin:24px 0; }
+    .timeline::before { content:''; position:absolute; left:13px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, var(--primary), var(--accent) 60%, var(--accent-2)); opacity:.4; }
+    .phase { position:relative; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); margin-bottom:12px; overflow:hidden; transition:all .25s ease; }
+    .phase::before { content:''; position:absolute; left:-27px; top:21px; width:12px; height:12px; border-radius:50%; background:var(--elev); border:2px solid var(--accent); transition:all .25s ease; }
+    .phase.open { border-color:var(--primary); box-shadow:0 8px 24px rgba(0,0,0,0.10); }
+    .phase.open::before { background:var(--primary); border-color:var(--elev); box-shadow:0 0 0 2px var(--primary); }
+    .phase.optional::before { border-style:dashed; }
+    .phase-head { display:flex; align-items:center; gap:14px; padding:15px 20px; cursor:pointer; user-select:none; }
+    .phase-num { font-family:var(--fm); font-size:10.5px; font-weight:700; letter-spacing:1.5px; color:var(--accent); border:1px solid var(--border); padding:3px 8px; border-radius:var(--r-sm); flex-shrink:0; background:var(--elev); }
+    .phase.optional .phase-num { border-style:dashed; }
+    .phase-title { flex:1; font-family:var(--fh); font-size:15.5px; font-weight:500; color:var(--ink); }
+    .phase-tag-opt { font-family:var(--fm); font-size:9.5px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); border:1px dashed var(--border); padding:2px 6px; border-radius:var(--r-sm); }
+    .phase-toggle { color:var(--muted); transition:transform .2s ease; }
+    .phase.open .phase-toggle { transform:rotate(180deg); color:var(--primary); }
+    .phase-body { max-height:0; overflow:hidden; transition:max-height .4s ease; padding:0 20px; }
+    .phase.open .phase-body { max-height:1100px; padding-bottom:20px; }
+    .phase-body .desc { font-size:14px; color:var(--ink2); margin-bottom:13px; max-width:none; }
+    .phase-rule { background:var(--elev); border:1px solid var(--border); border-left:3px solid var(--accent); padding:9px 13px; border-radius:0 var(--r-sm) var(--r-sm) 0; font-size:13px; color:var(--ink2); margin-bottom:11px; }
+    .phase-rule strong { color:var(--primary); }
+    .phase-deliverable { display:flex; gap:9px; align-items:flex-start; background:var(--elev); border:1px solid var(--border); border-left:3px solid var(--ok); padding:9px 13px; border-radius:0 var(--r-sm) var(--r-sm) 0; font-size:13px; color:var(--ink2); margin-bottom:11px; }
+    .phase-deliverable strong { color:var(--ok); }
+    .phase-applied { background:rgba(184,134,46,0.07); border:1px dashed var(--accent-soft); padding:11px 13px; border-radius:var(--r-sm); font-size:13.5px; color:var(--ink2); }
+    .phase-applied .label { display:inline-block; font-family:var(--fm); font-size:9.5px; font-weight:700; letter-spacing:1.2px; color:var(--accent); margin-bottom:4px; text-transform:uppercase; }
+
+    /* ===== AREA MAP ===== */
+    .areas-map { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; margin:20px 0; }
+    @media (max-width:700px){ .areas-map { grid-template-columns:repeat(2,1fr); } }
+    .area { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:18px 14px; text-align:center; transition:all .2s ease; }
+    .area:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.07); }
+    .area .ic { font-size:24px; margin-bottom:7px; filter:grayscale(0.4); }
+    .area h4 { font-size:14px; color:var(--ink); font-weight:600; margin-bottom:5px; }
+    .area .sub { font-size:11px; color:var(--muted); line-height:1.5; }
+
+    /* ===== CYBER GRID ===== */
+    .cyber-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:20px 0; }
+    @media (max-width:600px){ .cyber-grid { grid-template-columns:1fr; } }
+    .cyber-angle { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:16px 18px; display:flex; gap:13px; align-items:flex-start; transition:all .2s ease; }
+    .cyber-angle:hover { border-color:var(--primary); box-shadow:0 8px 20px rgba(0,0,0,0.07); }
+    .cyber-icon { width:40px; height:40px; flex-shrink:0; border-radius:var(--r-sm); background:linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; }
+    .cyber-text h4 { font-size:14px; color:var(--ink); font-weight:600; margin-bottom:4px; }
+    .cyber-text p { font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+    /* ===== VAR TEASER ===== */
+    .var-teaser { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:20px 24px; margin:20px 0; position:relative; }
+    .var-teaser .var-label { font-family:var(--fm); font-size:10px; font-weight:700; letter-spacing:1.4px; color:var(--accent); margin-bottom:9px; text-transform:uppercase; }
+    .var-teaser h4 { color:var(--ink); font-size:16px; margin-bottom:11px; }
+    .var-list { display:grid; grid-template-columns:repeat(3,1fr); gap:7px 14px; margin-top:9px; }
+    @media (max-width:600px){ .var-list { grid-template-columns:repeat(2,1fr); } }
+    .var-list li { font-size:12.5px; color:var(--ink2); list-style:none; padding-left:15px; position:relative; }
+    .var-list li::before { content:'·'; color:var(--accent); font-weight:800; font-size:18px; position:absolute; left:3px; top:-3px; }
+
+    /* ===== PERSONAL CARD ===== */
+    .personal { background:linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(184,134,46,0.10) 100%); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:28px 32px; margin:28px 0; position:relative; }
+    .personal::before { content:'"'; position:absolute; top:8px; left:18px; font-family:var(--fh); font-size:60px; color:var(--accent); opacity:0.35; line-height:1; }
+    .personal h3 { color:var(--accent-2); margin-top:0; margin-left:30px; font-weight:400; font-style:italic; font-size:21px; }
+    .personal p { color:rgba(232,221,192,0.85); font-size:15px; font-family:var(--fh); line-height:1.75; }
+    .personal .punch { font-family:var(--fh); font-size:20px; font-weight:400; font-style:italic; color:#fff8e6; margin-top:18px; padding-top:18px; border-top:1px solid var(--accent); border-top-style:dotted; }
+    .personal .punch em { color:var(--bookred); font-style:italic; }
+
+    /* ===== RECAP ===== */
+    .recap { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-md); padding:22px 24px; margin:24px 0; }
+    .recap h3 { margin-top:0; color:var(--ink); }
+    .recap-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; margin-top:14px; }
+    @media (max-width:600px){ .recap-grid { grid-template-columns:1fr; } }
+    .recap-item { background:var(--elev); border:1px solid var(--border); border-radius:var(--r-sm); padding:13px 15px; }
+    .recap-item .n { font-family:var(--fh); font-style:italic; font-size:18px; color:var(--accent); letter-spacing:0; line-height:1; }
+    .recap-item h4 { font-size:14px; color:var(--ink); margin:3px 0 4px; }
+    .recap-item p { font-size:12.5px; color:var(--muted); max-width:none; margin:0; }
+
+    .footer-note { font-size:13px; font-style:italic; color:var(--muted); margin-top:28px; padding-top:16px; border-top:1px dashed var(--border); max-width:72ch; }
+
+    /* ===== CLOSING BAND ===== */
+    section.closing { background:linear-gradient(160deg, #1e2a26 0%, #16201d 60%, #0f1815 100%); color:#d6ccb4; padding:64px 56px; position:relative; overflow:hidden; }
+    section.closing::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent); }
+    section.closing .cl-shapes { position:absolute; left:-4%; bottom:-30%; width:380px; opacity:.08; color:var(--accent); pointer-events:none; }
+    section.closing .cl-inner { position:relative; max-width:980px; margin:0 auto; }
+    section.closing .wf-logo { width:132px; height:auto; margin-bottom:16px; filter:brightness(0) invert(1) opacity(0.88); }
+    section.closing .cl-tag { font-family:var(--fb); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent-2); margin-bottom:14px; font-weight:600; }
+    section.closing .cl-pillars { display:flex; flex-wrap:wrap; gap:9px; margin:18px 0 20px; }
+    section.closing .cl-pillars span { font-family:var(--fb); font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:#e8ddc0; border:1px solid rgba(184,134,46,0.4); border-radius:2px; padding:6px 13px; font-weight:500; }
+    section.closing p { color:#b8ab8e; font-size:14px; max-width:70ch; line-height:1.75; }
+    section.closing p strong { color:#e8ddc0; }
+
+    /* ===== FULLSCREEN BTN ===== */
+    .fs-btn { position:fixed; bottom:22px; right:22px; z-index:1000; width:48px; height:48px; border-radius:50%; background:var(--primary); color:var(--on-primary); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px rgba(23,26,33,0.22); transition:transform .2s ease, background .2s ease; }
+    .fs-btn:hover { background:var(--primary-h); transform:translateY(-2px) scale(1.04); }
+    .fs-btn svg { width:20px; height:20px; }
+    .fs-btn .icon-exit { display:none; }
+    body.is-fs .fs-btn .icon-enter { display:none; }
+    body.is-fs .fs-btn .icon-exit { display:block; }
+    .fs-btn .label { position:absolute; right:60px; background:var(--ink); color:#fff; padding:7px 12px; border-radius:var(--r-md); font-size:12px; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+    .fs-btn:hover .label { opacity:1; }
+    body.is-fs .layout { grid-template-columns:1fr; }
+    body.is-fs aside.sidebar { display:none; }
+    body.is-fs section.cover, body.is-fs section.closing { padding-left:80px; padding-right:80px; }
+    body.is-fs section.slide { max-width:1180px; }
+
+    @media print {
+      body { background:white; }
+      .layout { grid-template-columns:1fr; }
+      aside.sidebar, .fs-btn { display:none; }
+      section.cover, section.closing { padding:18mm; }
+      section.slide { max-width:100%; margin:0; border:none; box-shadow:none; border-radius:0; page-break-after:always; }
+      section.slide > .slide-pad { padding:18mm; }
+      .demo-card iframe { height:320px; }
+      .phase-body, .finding-body { max-height:none !important; padding-bottom:18px !important; }
+      .phase, .finding, .demo-card { break-inside:avoid; }
+      section.slide .bignum { display:none; }
+    }
+    @media (max-width:900px) {
+      .layout { grid-template-columns:1fr; }
+      aside.sidebar { position:static; height:auto; border-right:none; border-bottom:1px solid var(--border); }
+      section.cover { padding:40px 24px; }
+      section.cover .cv-shapes { display:none; }
+      section.slide { margin:20px 16px; }
+      section.slide > .slide-pad { padding:34px 22px 38px; }
+      section.slide .bignum { font-size:80px; right:18px; top:20px; }
+      section.closing { padding:40px 24px; }
+    }
+
+    /* ===== VOLUME GRID (cuantificación) ===== */
+    .volume-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:20px 0 0; }
+    @media (max-width:780px) { .volume-grid { grid-template-columns:repeat(2,1fr); } }
+    .vol-card { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--accent); padding:20px 18px; border-radius:0 var(--r-sm) var(--r-sm) 0; transition:all 0.22s ease; }
+    .vol-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,0.08); border-left-color:var(--primary); }
+    .vol-card .vol-num { font-family:var(--fh); font-style:italic; font-size:34px; color:var(--primary); line-height:1; font-weight:400; letter-spacing:-0.02em; }
+    .vol-card .vol-label { font-family:var(--fb); font-size:10.5px; color:var(--accent); letter-spacing:1.6px; text-transform:uppercase; font-weight:700; margin:7px 0 11px; }
+    .vol-card .vol-note { font-size:12.5px; color:var(--ink2); line-height:1.55; }
+    .vol-card .vol-note strong { color:var(--bookred); font-weight:600; }
+
+    /* ===== PILAR PILLS (en demos) ===== */
+    .pilar-pill { display:inline-flex; align-items:center; gap:6px; font-family:var(--fb); font-size:9.5px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; padding:4px 10px; border-radius:11px; border:1px solid; margin-left:8px; }
+    .pilar-pill::before { content:''; width:6px; height:6px; border-radius:50%; }
+    .pilar-pill.estr { color:#3d4d63; background:rgba(61,77,99,0.08); border-color:rgba(61,77,99,0.30); }
+    .pilar-pill.estr::before { background:#3d4d63; }
+    .pilar-pill.tec { color:#8a6420; background:rgba(184,134,46,0.10); border-color:rgba(184,134,46,0.35); }
+    .pilar-pill.tec::before { background:#b8862e; }
+    .pilar-pill.intel { color:#7a4f7c; background:rgba(122,79,124,0.10); border-color:rgba(122,79,124,0.30); }
+    .pilar-pill.intel::before { background:#7a4f7c; }
+    .pilar-pill.crec { color:#4f7a64; background:rgba(79,122,100,0.10); border-color:rgba(79,122,100,0.30); }
+    .pilar-pill.crec::before { background:#4f7a64; }
+
+    /* ===== HOJA DE RUTA ===== */
+    .roadmap { margin:30px 0 16px; position:relative; }
+    .roadmap-track { display:grid; grid-template-columns:repeat(4,1fr); gap:0; position:relative; }
+    @media (max-width:880px) { .roadmap-track { grid-template-columns:1fr; gap:14px; } }
+    .roadmap-track::before { content:''; position:absolute; top:36px; left:8%; right:8%; height:2px; background:linear-gradient(90deg, var(--accent), var(--primary)); opacity:0.35; z-index:0; }
+    @media (max-width:880px) { .roadmap-track::before { display:none; } }
+    .roadmap-step { position:relative; z-index:1; padding:0 12px; text-align:left; }
+    .roadmap-step .step-circle { width:72px; height:72px; border-radius:50%; background:var(--elev); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-family:var(--fh); font-style:italic; font-size:28px; color:var(--accent); margin-bottom:18px; position:relative; }
+    .roadmap-step.current .step-circle { background:var(--primary); border-color:var(--primary); color:var(--on-primary); box-shadow:0 0 0 4px rgba(0,0,0,0.12); }
+    .roadmap-step .step-circle .step-ic { font-style:normal; font-size:22px; }
+    .roadmap-step .step-label { font-family:var(--fb); font-size:10.5px; color:var(--accent); letter-spacing:1.8px; text-transform:uppercase; font-weight:700; margin-bottom:5px; }
+    .roadmap-step h4 { font-family:var(--fh); font-style:italic; font-size:18px; color:var(--ink); font-weight:400; margin-bottom:8px; line-height:1.2; }
+    .roadmap-step p { font-size:13px; color:var(--ink2); line-height:1.55; max-width:24ch; }
+    .roadmap-step .step-dur { display:inline-block; margin-top:8px; font-family:var(--fm); font-size:10.5px; color:var(--muted); letter-spacing:0.5px; font-style:italic; }
+
+    .roadmap-options { margin-top:32px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:780px) { .roadmap-options { grid-template-columns:1fr; } }
+    .ropt { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--ok); padding:16px 20px; border-radius:0 var(--r-sm) var(--r-sm) 0; }
+    .ropt .ropt-tag { font-family:var(--fb); font-size:10px; font-weight:700; letter-spacing:1.6px; color:var(--ok); text-transform:uppercase; margin-bottom:6px; }
+    .ropt h5 { font-family:var(--fh); font-style:italic; font-size:16px; color:var(--ink); font-weight:400; margin-bottom:5px; }
+    .ropt p { font-size:12.5px; color:var(--ink2); line-height:1.55; }
+
+    /* ===== CTA CIERRE ===== */
+    section.closing .cta-card {
+      background:rgba(184,134,46,0.10); border:1px solid rgba(184,134,46,0.40);
+      border-radius:6px; padding:22px 26px; margin:20px 0 24px;
+      display:flex; gap:22px; align-items:center; flex-wrap:wrap;
+    }
+    section.closing .cta-card .cta-text { flex:1; min-width:240px; }
+    section.closing .cta-card .cta-text .cta-kicker { font-family:var(--fb); font-size:10.5px; color:var(--accent-2); letter-spacing:2.2px; text-transform:uppercase; font-weight:700; margin-bottom:6px; }
+    section.closing .cta-card .cta-text h3 { color:#fff8e6; font-size:22px; font-family:var(--fh); font-style:italic; font-weight:400; margin-bottom:6px; }
+    section.closing .cta-card .cta-text p { color:#b8ab8e; font-size:13.5px; line-height:1.6; margin-bottom:0; max-width:none; }
+    section.closing .cta-button {
+      display:inline-flex; align-items:center; gap:10px; padding:14px 28px;
+      background:var(--accent); color:var(--bottle-deep); font-family:var(--fb);
+      font-size:13.5px; font-weight:700; letter-spacing:0.5px;
+      border:1px solid var(--accent); border-radius:var(--r-sm); text-decoration:none;
+      transition:all 0.2s;
+    }
+    section.closing .cta-button:hover { background:#c79847; transform:translateY(-1px); }
+
+    /* ===== FASES COMPACT ===== */
+    .fases-compact { display:grid; grid-template-columns:repeat(2,1fr); gap:14px 22px; margin:26px 0 30px; }
+    @media (max-width:760px) { .fases-compact { grid-template-columns:1fr; } }
+    .fase-mini {
+      display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start;
+      padding:14px 16px; background:var(--bg2); border:1px solid var(--border);
+      border-left:3px solid var(--accent); border-radius:0 var(--r-sm) var(--r-sm) 0;
+      transition:all 0.2s ease;
+    }
+    .fase-mini:hover { background:#2a3640; }
+    .fase-mini .fase-n {
+      font-family:var(--fh); font-style:italic; font-size:24px; color:var(--accent-2);
+      line-height:1; padding-top:2px; font-weight:400;
+    }
+    .fase-mini .fase-c h4 { font-family:var(--fb); font-size:14px; color:#fff8e6; font-weight:700; margin-bottom:5px; letter-spacing:0.1px; }
+    .fase-mini .fase-c p { font-size:12.5px; color:rgba(232,221,192,0.72); line-height:1.55; margin:0; max-width:none; }
+
+    /* ===== RECAP MERGED (Lo que recibes + Por qué Workflow) ===== */
+    .recap-merged {
+      display:grid; grid-template-columns:1fr 1fr; gap:0;
+      background:rgba(184,134,46,0.06); border:1px solid var(--border);
+      border-radius:var(--r-md); margin:24px 0; overflow:hidden;
+    }
+    @media (max-width:780px) { .recap-merged { grid-template-columns:1fr; } }
+    .recap-merged .rm-left, .recap-merged .rm-right { padding:24px 28px; }
+    .recap-merged .rm-left { border-right:1px solid var(--border); }
+    @media (max-width:780px) { .recap-merged .rm-left { border-right:none; border-bottom:1px solid var(--border); } }
+    .recap-merged .rm-kicker { font-family:var(--fb); font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:8px; }
+    .recap-merged h3 { font-family:var(--fh); font-style:italic; font-size:20px; color:#fff8e6; font-weight:400; margin-bottom:10px; }
+    .recap-merged h3 em { color:var(--accent-2); font-style:italic; }
+    .recap-merged p { font-size:13.5px; color:rgba(232,221,192,0.80); line-height:1.6; margin:0; max-width:none; }
+    .recap-merged p strong { color:#fff8e6; }
+    .recap-merged ul { list-style:none; margin:0; padding:0; }
+    .recap-merged li {
+      font-size:13px; color:rgba(232,221,192,0.78); line-height:1.55;
+      padding:7px 0 7px 22px; position:relative;
+      border-bottom:1px dotted rgba(184,134,46,0.18);
+    }
+    .recap-merged li:last-child { border-bottom:none; }
+    .recap-merged li::before {
+      content:'✦'; position:absolute; left:0; top:7px;
+      color:var(--accent); font-family:var(--fh); font-size:11px;
+    }
+    .recap-merged li strong { color:#fff8e6; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+
+    <!-- ============== SIDEBAR ============== -->
+    <aside class="sidebar">
+      <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+      <div class="doc-kicker">Documento de prospección</div>
+      <div class="doc-for">Negocios Peña</div>
+      <div class="doc-meta">Mini-diagnóstico · 14 may 2026</div>
+
+      <svg class="bp-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="20" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <line x1="220" y1="12" x2="380" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text>
+      </svg>
+
+      <nav class="toc" id="toc">
+        <div class="toc-label">Contenido</div>
+        <a href="#diag" data-section="diag"><span class="num">01</span>Mini-diagnóstico</a>
+        <a href="#demos" data-section="demos"><span class="num">02</span>Catálogo aplicado</a>
+        <a href="#ruta" data-section="ruta"><span class="num">03</span>Tu hoja de ruta</a>
+        <a href="#next" data-section="next"><span class="num">04</span>Diagnóstico 360</a>
+      </nav>
+
+      <svg class="bp-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="40" y1="12" x2="170" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <line x1="230" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/>
+        <circle cx="200" cy="12" r="2" fill="currentColor"/>
+      </svg>
+
+      <div class="links-block">
+        <div class="links-label">Ver demos en grande</div>
+        <ul>
+          <li><a href="kits-corridos/agente-whatsapp.html" target="_blank">Agente en WhatsApp</a></li>
+          <li><a href="kits-corridos/catalogo-conversacional.html" target="_blank">Catálogo conversacional</a></li>
+          <li><a href="kits-corridos/web-C-playful.html" target="_blank">Web propia rediseñada</a></li>
+          <li><a href="kits-corridos/portal-mayorista.html" target="_blank">Portal mayorista (B2B)</a></li>
+          <li><a href="kits-corridos/bandeja-unificada.html" target="_blank">Bandeja unificada</a></li>
+          <li><a href="kits-corridos/dashboard-ventas.html" target="_blank">Dashboard de ventas</a></li>
+          <li><a href="kits-corridos/transferencia-sucursales.html" target="_blank">Transferencia entre sedes</a></li>
+          <li><a href="kits-corridos/rag-interno.html" target="_blank">Memoria interna (RAG)</a></li>
+        </ul>
+      </div>
+
+      <div class="side-foot">WORKFLOW<br><b>Evolución estructural</b><br>Estructura · Tecnología<br>Inteligencia · Crecimiento</div>
+    </aside>
+
+    <!-- ============== MAIN ============== -->
+    <main class="deck">
+
+      <!-- ========== COVER ========== -->
+      <section class="cover">
+        <div class="cv-grid"></div>
+        <div class="cv-inner">
+          <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+          <div class="cv-kicker">Documento de prospección</div>
+          <h1>Negocios Peña</h1>
+          <div class="cv-sub">Qué vemos <span class="dot">·</span> qué podemos hacer <span class="dot">·</span> hacia dónde puede ir</div>
+          <p class="cv-lead">Una lectura honesta del negocio desde fuera, ocho ejemplos del catálogo Workflow aplicados a tu rubro, la hoja de ruta de cómo se trabaja con nosotros (hoy → diagnóstico → implementación → operación), y el método con el que entramos a fondo: el <em>Diagnóstico Empresarial 360</em> — auditoría de procesos, oportunidades de IA y automatización, ciberseguridad y un roadmap priorizado.</p>
+          <div class="cv-meta">
+            <span class="pill">Preparado por <b>Workflow</b></span>
+            <span class="pill">14 de mayo de 2026</span>
+            <span class="pill">Para <b>Negocios Peña E.I.R.L.</b> · Piura</span>
+            <span class="pill">4 secciones · 8 demos · 1 hoja de ruta</span>
+          </div>
+          <div class="cv-bar"></div>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 1 ========== -->
+      <section id="diag" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">01</div>
+          <span class="section-num">01 — Mini-diagnóstico</span>
+          <h1>Lo que se ve de Negocios Peña desde fuera</h1>
+          <p class="subtitle">Lectura pública del negocio antes de entrar — su web, Google, redes y forma de atender. La foto del estado actual visible.</p>
+
+          <div class="reveal stat-grid" id="stats">
+            <div class="stat"><span class="num" data-target="28" data-suffix=" años">0</span><span class="lbl">En el rubro</span></div>
+            <div class="stat"><span class="num" data-target="5">0</span><span class="lbl">Puntos de venta</span></div>
+            <div class="stat"><span class="num" data-target="3">0</span><span class="lbl">WhatsApp publicados</span></div>
+            <div class="stat"><span class="num" data-target="20" data-suffix="+">0</span><span class="lbl">Colegios atendidos en Piura</span></div>
+          </div>
+
+          <div class="reveal score-visual" id="scoreVisual">
+            <p class="lead"><strong>Un negocio sólido en su rubro, con muchos años de oficio y un crecimiento real — y una capa digital que se quedó atrás del tamaño actual.</strong> Negocios Peña tiene matriz en el Mercado Modelo y sucursales en Pacaipampa, Chulucanas, Curamori y Colán. Han crecido. La web existe, las redes están activas, hay tres números de WhatsApp. Lo que aún no se ha desarrollado es la pieza que ordena todo eso: un canal único, un catálogo digital, y una forma de tomar pedidos sin papel. Es una oportunidad, no un problema — el negocio ya está hecho; falta darle el motor.</p>
+            <div class="score-bar-row">
+              <div class="score-bar-wrap"><div class="score-bar"><div id="scoreFill" class="score-bar-fill" data-width="36"></div></div></div>
+              <span class="score-label">presencia digital · escala visual</span>
+            </div>
+            <p class="interpret">Esto es un mapa de fortalezas y huecos, no una nota.</p>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Hallazgos clave</h2>
+          <p class="reveal hint">Toca cada uno para ver el detalle.</p>
+          <div class="findings reveal">
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">1</div><div class="finding-title">La web habla de "uso de tecnología" — pero desde ahí el cliente no puede ni preguntar precios</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Su web tiene la misión, la visión y los valores del negocio — incluyen literalmente "constante innovación" y "uso de tecnología". Lo que la web no tiene es catálogo, precios, búsqueda, formulario de pedido mayorista, ni un botón a WhatsApp. Quien entra a buscar un cuaderno termina llamando o yendo al Mercado Modelo. La intención de marca está; falta la herramienta que la sostenga.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">2</div><div class="finding-title">3 números de WhatsApp publicados — sin bandeja única</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>En sus redes y materiales aparecen tres celulares distintos del negocio. Cada uno lo lleva una persona, y el cliente que escribe a uno no es el mismo registro que el que escribe a otro. Se reparten los mensajes — lo cual fue una solución cuando crecieron — pero hoy nadie ve el historial completo del cliente que llegó, ni si ya le respondieron desde otro número. Para un negocio con campaña escolar es la pieza más frágil del año.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">3</div><div class="finding-title">5 sucursales sin un sistema visible que las conecte</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Matriz en Mercado Modelo más Pacaipampa, Chulucanas, Curamori y Colán. La pregunta "¿tienen témperas en Chulucanas?" hoy se resuelve llamando entre tiendas, esperando que alguien conteste, esperando que vaya a revisar y vuelva a la línea. El cliente espera, el vendedor espera, y a veces la persona en la otra sucursal no contesta. Funcionó para abrir. Es también el techo del crecimiento ordenado.</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">4</div><div class="finding-title">Campaña escolar = pico anual + listas de útiles por colegio = cotización manual repetitiva</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>El rubro vive de febrero y marzo. Cada colegio tiene su lista; cada familia llega con ese papel al mostrador. Hoy la persona de tienda cotiza ítem por ítem, busca cada uno, anota, suma, y mientras tanto se hace cola. Es el proceso más repetitivo del año en el negocio — y el que más fricción genera con los clientes en el momento más sensible (la familia con poco tiempo, comparando precios entre librerías, decidiendo dónde comprarlo todo).</p></div>
+            </div>
+            <div class="finding">
+              <div class="finding-head"><div class="finding-num">5</div><div class="finding-title">Redes activas — Facebook publica vacantes y novedades; Instagram existe</div><svg class="finding-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="finding-body"><p>Su Facebook tiene actividad — publican vacantes, lo cual habla bien del negocio (se está moviendo, está contratando). Instagram existe. Ninguna de las dos redes está montada hoy para tomar pedidos ni mostrar el catálogo — son vitrina informativa. No es un defecto; es una decisión que vale revisar en el Diagnóstico 360 según qué público quieran captar (mayoristas, padres de familia para campaña, oficinas, colegios). El Diagnóstico ayuda a decidir si entran en el roadmap o no — no es una recomendación automática de "abre Instagram a tope".</p></div>
+            </div>
+          </div>
+
+          <h2 class="reveal">3 quick wins de capa digital</h2>
+          <div class="reveal quick-wins">
+            <div class="qw"><div class="qw-tag">QW · 1</div><div class="qw-text"><strong>Un solo WhatsApp Business con catálogo nativo.</strong> Un número único, ordenado, con catálogo dentro del WhatsApp donde el cliente ve productos, precios y disponibilidad. Los 3 actuales pueden redireccionar al mismo punto. Costo bajísimo, baja la fricción del cliente al instante.</div></div>
+            <div class="qw"><div class="qw-tag">QW · 2</div><div class="qw-text"><strong>Botón directo a WhatsApp en la home de la web.</strong> La web actual tiene la misión y los valores; lo que falta es un solo botón visible que diga "Pedidos por WhatsApp →". Junto con el QW 1, en una semana se ordena el canal principal del negocio.</div></div>
+            <div class="qw b"><div class="qw-tag">QW · 3</div><div class="qw-text"><strong>Plantilla digital para cotizar listas escolares.</strong> Un formulario o atajo donde el cliente sube la lista del colegio (foto o texto) y recibe la cotización armada. Quita la cola del mostrador en campaña, libera a la persona de tienda para vender lo que no está en la lista (lo que más margen tiene).</div></div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Lo que se mueve hoy — en cifras estimadas</h2>
+          <p class="reveal hint">Aproximaciones a partir del rubro y el tamaño del negocio. El Diagnóstico 360 las afina con los datos reales tuyos.</p>
+          <div class="reveal volume-grid">
+            <div class="vol-card">
+              <div class="vol-num">~2,400</div>
+              <div class="vol-label">Mensajes WA / mes</div>
+              <div class="vol-note">Estimado entre los 3 números, con picos en feb-mar (campaña). Hoy se reparten entre 3 celulares sin bandeja común — un % se duplica, otro se pierde.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">~1,800</div>
+              <div class="vol-label">Cotizaciones de lista escolar / año</div>
+              <div class="vol-note">~20 colegios × ~90 alumnos/grado en promedio. Cada cotización lleva 8-15 min en mostrador hoy — eso son <strong>240+ horas/año</strong> de una persona.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">47+</div>
+              <div class="vol-label">Clientes B2B recurrentes</div>
+              <div class="vol-note">Colegios, oficinas, notarías y constructoras que piden por WhatsApp o presencial. Sin portal propio, cada pedido se cotiza desde cero.</div>
+            </div>
+            <div class="vol-card">
+              <div class="vol-num">5 sedes</div>
+              <div class="vol-label">Stock que se llaman entre sí</div>
+              <div class="vol-note">"¿Tienen témperas en Chulucanas?" — hoy se resuelve con llamada interna. Cada consulta interrumpe 2 personas durante 3-5 min.</div>
+            </div>
+          </div>
+          <p class="reveal" style="font-size:14px; color:var(--muted); font-style:italic; margin-top:18px;">Estas cifras son aproximaciones del orden de magnitud. El propósito es <strong style="color:var(--ink); font-style:normal;">poner número al potencial</strong> antes de la cita — no son cifras tuyas reales. El Diagnóstico 360 mide lo real, hablando con tu equipo y observando los procesos.</p>
+
+          <p class="footer-note">Esto es solo la capa digital visible. El Diagnóstico Empresarial 360 cubre además operaciones (cómo se sincroniza el stock entre las 5 sucursales, cómo se gestiona la campaña escolar y la temporada baja, cómo entran los pedidos mayoristas de colegios y oficinas), ventas (cotización de listas, atención presencial, recurrencia, descuentos por volumen) y administración (facturación, cobros, proveedores, inventario, control financiero por sucursal) — todo lo que pasa adentro del negocio que desde fuera no se ve.</p>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 2 ========== -->
+      <section id="demos" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">02</div>
+          <span class="section-num">02 — Demos de capacidad</span>
+          <h1>Ocho ejemplos del catálogo Workflow, aplicados a tu negocio</h1>
+          <p class="subtitle">Estas ocho piezas son <strong style="color:var(--ink); font-style:normal;">ejemplos del catálogo Workflow</strong> construidos específicamente para Negocios Peña con información pública verificable. <strong style="color:var(--ink); font-style:normal;">El Diagnóstico 360 decide cuáles aplican a ti, en qué orden y con qué profundidad</strong> — no las haces todas, ni todas a la vez. Cada demo está etiquetada con el pilar al que pertenece: Estructura, Tecnología, Inteligencia o Crecimiento.</p>
+
+          <h2 class="reveal" style="margin-top:8px;">Cara cliente — lo que ven afuera</h2>
+          <p class="reveal hint">El público general y los clientes mayoristas.</p>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">1</div><span class="demo-tag">Tu agente en WhatsApp</span><span class="pilar-pill intel">Inteligencia</span></div>
+              <h3>Una persona digital que atiende la campaña escolar 24/7</h3>
+              <div class="demo-body">
+                <p>Conversación simulada de una mamá que escribe pidiendo los útiles del Salesiano para 3° de primaria. El agente atiende como una persona de la tienda — lee la lista, cotiza ítem por ítem, ve qué hay en cada sucursal y arma la reserva. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Un solo WhatsApp ordenado</strong> — los 3 números actuales redirigen aquí; todo queda registrado en el mismo lugar</li>
+                  <li><strong>Lee la foto de la lista del colegio</strong> — reconoce los ítems, los cruza contra el catálogo, encuentra precio y stock</li>
+                  <li><strong>Es honesto con el stock</strong> — si algo no está en Mercado Modelo, dice qué sucursal sí lo tiene</li>
+                  <li><strong>Resuelve el traslado entre sucursales</strong> — ofrece dos opciones reales y la persona elige</li>
+                  <li><strong>Genera código de reserva, pago en caja al recoger</strong> — sin pasarela, sin fricción para la mamá ni para el negocio</li>
+                </ul>
+                <p>El agente <strong>nunca inventa precios ni códigos raros</strong> — si una lista trae un ítem que no aparece en el catálogo, lo deriva a la persona de tienda en vez de adivinar. Misma regla en todos nuestros agentes IA: la decisión final la cierra alguien del negocio.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/agente-whatsapp.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/agente-whatsapp.html" loading="lazy" title="Demo agente WhatsApp Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">2</div><span class="demo-tag">Tu catálogo en el bolsillo</span><span class="pilar-pill tec">Tecnología</span></div>
+              <h3>El escaparate digital que sostiene al agente</h3>
+              <div class="demo-body">
+                <p>Vista móvil del catálogo: lo que ve el cliente cuando abre el link desde el botón "WhatsApp" de la web o desde un mensaje. El agente del WhatsApp y este catálogo son la misma cosa por dos canales — UN catálogo, no dos. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Botón directo a WhatsApp en cada producto</strong> — sin formulario, sin carrito complicado; tocas "Pedir" y el bot ya sabe qué producto te interesa</li>
+                  <li><strong>Stock visible por sucursal</strong> — cada ítem marca si está en las 5 sedes o solo en algunas, antes de que el cliente vaya al Mercado Modelo y se quede sin respuesta</li>
+                  <li><strong>Atajo a "lista escolar" como banner principal</strong> — en febrero/marzo, lo primero que ve el cliente: "¿tienes la lista de tu colegio?", toca, sube foto, recibe cotización</li>
+                  <li><strong>Buscador + categorías</strong> — campaña escolar, oficina, arte, juegos didácticos, libros; cada uno con sus productos típicos del negocio</li>
+                </ul>
+                <p>El catálogo se alimenta una vez del inventario real del negocio y queda sincronizado con el agente. Cambias el precio aquí, cambia en WhatsApp. Marcas algo agotado aquí, el agente deja de venderlo.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/catalogo-conversacional.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/catalogo-conversacional.html" loading="lazy" title="Demo catálogo conversacional Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">3</div><span class="demo-tag">Tu cara digital</span><span class="pilar-pill crec">Crecimiento</span></div>
+              <h3>La web propia rediseñada — con "armador de lista escolar" interactivo</h3>
+              <div class="demo-body">
+                <p>Reemplazo de la web actual, manteniendo la marca Negocios Peña y los valores que ya comunican (28 años, 5 sucursales). Lo que cambia es que ahora la web sí cumple una función comercial — y trae una pieza pensada para la campaña escolar: un <strong>armador de lista</strong> donde el papá toca los útiles, la "mochila" va sumando el total con descuento por volumen y, al terminar, genera solo el WhatsApp con todo el detalle. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Hero animado</strong> — útiles cayendo de fondo y cursor en forma de lápiz; "Arma tu lista en la web, recoges en la tienda"</li>
+                  <li><strong>Armador de lista escolar interactivo</strong> — toca los útiles → la mochila suma precio + descuento (−5% sobre S/ 100, −10% sobre S/ 200) → botón que arma el pedido en WhatsApp listo para enviar</li>
+                  <li><strong>Categorías con productos</strong> — campaña, oficina, arte, juegos didácticos, libros, escritura</li>
+                  <li><strong>Sección "Sucursales"</strong> — las 5 sedes con dirección y horario; pin distinto para la matriz</li>
+                  <li><strong>Sección "Sobre nosotros"</strong> en franja oscura con los 28 años, firma del fundador y los 4 hitos (años, sucursales, colegios, productos)</li>
+                  <li><strong>FAB flotante de WhatsApp</strong> en todas las páginas — el cliente nunca está a más de un tap del bot</li>
+                </ul>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/web-C-playful.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/web-C-playful.html" loading="lazy" title="Demo web propia Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">4</div><span class="demo-tag">Tus clientes institucionales</span><span class="pilar-pill estr">Estructura</span></div>
+              <h3>Portal mayorista — para colegios, oficinas e instituciones</h3>
+              <div class="demo-body">
+                <p>Vista B2B aparte de la tienda pública. La abren los responsables de compras de colegios y oficinas que les piden recurrente. Acceso solo por invitación — el portal no se publica abierto. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Sube la lista, recibe cotización en menos de 30 segundos</strong> — foto, PDF o texto pegado; el sistema reconoce y arma</li>
+                  <li><strong>Descuento por volumen automático</strong> — 8% activo para colegios, 5%+ por escala; visible en KPIs del portal</li>
+                  <li><strong>Crédito y factura a 30 días</strong> — el portal lleva la cuenta del límite y avisa antes de aprobar</li>
+                  <li><strong>Stock visible por sucursal</strong> en cada ítem — si algo solo está en Chulucanas, se ve antes de aprobar</li>
+                  <li><strong>Listas guardadas por grado</strong> — el colegio no tiene que re-subir la misma lista cada año; queda guardada</li>
+                  <li><strong>Historial completo</strong> de pedidos, facturas y estados de entrega</li>
+                </ul>
+                <p>Es la pieza que ordena el segmento más rentable del negocio — el que paga con factura, pide volumen y vuelve.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/portal-mayorista.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/portal-mayorista.html" loading="lazy" title="Demo portal mayorista Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Cara interna — lo que ve el equipo</h2>
+          <p class="reveal hint">El equipo de Negocios Peña y la persona que decide. Cinco vistas: bandeja, dashboard, transferencia entre sedes y memoria interna.</p>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">5</div><span class="demo-tag">Una sola bandeja</span><span class="pilar-pill estr">Estructura</span></div>
+              <h3>Los 3 WhatsApp en una sola pantalla</h3>
+              <div class="demo-body">
+                <p>El equipo del negocio sigue trabajando como hoy — los 3 números siguen recibiendo mensajes desde fuera. Por dentro, todos los mensajes llegan a esta bandeja única. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Filtro por línea</strong> — ves solo los mensajes de la línea 1, 2 o 3; o todos juntos</li>
+                  <li><strong>Etiquetas automáticas</strong> — "lista escolar", "mayorista", "oficina", "recurrente", "Salesiano" — para que el equipo sepa qué tipo de mensaje es antes de abrirlo</li>
+                  <li><strong>Historial completo del cliente</strong> a la derecha — quién es, qué pidió antes, qué le respondió el agente, qué reservas tiene activas</li>
+                  <li><strong>Toma de control humana</strong> — un botón "Atender yo" pausa al agente cuando se requiere conversación humana (un cliente molesto, un caso fuera del flujo)</li>
+                  <li><strong>Detección automática</strong> de mensajes fuera del flujo — "¿forran cuadernos?" se deriva al humano en vez de inventar respuesta</li>
+                </ul>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/bandeja-unificada.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/bandeja-unificada.html" loading="lazy" title="Demo bandeja unificada Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">6</div><span class="demo-tag">Tu panel de control</span><span class="pilar-pill intel">Inteligencia</span></div>
+              <h3>Dashboard de ventas — las 5 sucursales en una vista</h3>
+              <div class="demo-body">
+                <p>El panel del dueño. Lo que hoy sale de sumar a mano cierres de caja de cada sucursal, aquí se ve solo. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Ventas del mes</strong> con comparación al mes anterior — total y por sucursal</li>
+                  <li><strong>Distribución por sucursal</strong> con barras — Mercado Modelo, Chulucanas, Colán, Pacaipampa, Curamori — cuál jala y cuál no</li>
+                  <li><strong>Ventas por categoría</strong> en gráfico de donut — campaña escolar pesa el 41%, oficina el 27%, etc.</li>
+                  <li><strong>Tendencia histórica</strong> — los últimos 6 meses, comparado con el mismo periodo del año pasado (para ver si la campaña está creciendo o no)</li>
+                  <li><strong>Alertas operativas</strong> con prioridad — stock crítico, cotización mayorista pendiente, reposición sugerida, traslados completados</li>
+                  <li><strong>Top 5 productos del mes</strong> — los que más rotan y cuáles están bajando</li>
+                </ul>
+                <p>Es ya parte directa del catálogo Workflow: lectura de comprobantes → datos → métricas → alertas, sin tocar una hoja de cálculo.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/dashboard-ventas.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/dashboard-ventas.html" loading="lazy" title="Demo dashboard ventas Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">7</div><span class="demo-tag">Stock que viaja entre las 5 sedes</span><span class="pilar-pill estr">Estructura</span></div>
+              <h3>Transferencia entre sucursales — quién manda, quién recibe, cuándo llega</h3>
+              <div class="demo-body">
+                <p>Hoy "¿tienen témperas en Chulucanas?" se resuelve con llamada interna. Esta vista ordena ese flujo: alguien decide el traslado, la otra sede ve qué le viene y cuándo, queda trazabilidad de qué se movió. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Mapa de las 5 sedes en vivo</strong> — badges con cuántos traslados están llegando y cuántos despachando</li>
+                  <li><strong>Tabla de traslados activos</strong> con ruta, ETA, ítems, estado (preparando · en ruta · entregado · urgente)</li>
+                  <li><strong>Alertas automáticas de stock crítico</strong> sugieren traslados (ej. "Curamori: 8 cuadernos rayados, pide a Mercado Modelo")</li>
+                  <li><strong>KPIs operativos</strong>: traslados/mes, tiempo medio entre sedes, % entregados a tiempo</li>
+                  <li><strong>Histórico semanal</strong> con trazabilidad de cada movimiento (quién, qué, cuándo, cuánto)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/transferencia-sucursales.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/transferencia-sucursales.html" loading="lazy" title="Demo transferencia entre sucursales Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+          <div class="reveal demo-card">
+            <div class="demo-top">
+              <div class="demo-tagrow"><div class="demo-badge">8</div><span class="demo-tag">Memoria del negocio</span><span class="pilar-pill intel">Inteligencia</span></div>
+              <h3>Asistente interno con la memoria de quien lleva 20 años aquí</h3>
+              <div class="demo-body">
+                <p>Carlos en mostrador atiende a una mamá que pregunta por la lista del Salesiano. Don Juan no contesta el celular. Hoy Carlos llama a Rosita, busca el cuaderno, llama a Chulucanas. Mañana — pregunta al asistente y tiene la respuesta en 5 segundos con la fuente. Para Negocios Peña:</p>
+                <ul>
+                  <li><strong>Chat interno entrenado con TUS documentos</strong> — listas escolares, catálogo, políticas, precios B2B, contactos, notas del fundador</li>
+                  <li><strong>Cita la fuente de cada respuesta</strong> — el equipo confía porque sabe de dónde sale el dato</li>
+                  <li><strong>Quita la dependencia personal</strong> — cuando don Juan no está, el negocio sigue corriendo</li>
+                  <li><strong>Mejora con cada conversación</strong> — lo que el equipo pregunta se queda indexado para la próxima vez</li>
+                  <li><strong>Cuando no sabe, lo dice y deriva</strong> — nunca inventa, escala al humano correcto</li>
+                </ul>
+                <p>Esta es la pieza que ataca el riesgo más sensible del negocio: <strong>el conocimiento crítico viviendo en una sola cabeza</strong>.</p>
+              </div>
+            </div>
+            <div class="demo-actions"><a class="open-link" href="kits-corridos/rag-interno.html" target="_blank">Abrir en pantalla completa →</a></div>
+            <div class="demo-frame-wrap"><iframe src="kits-corridos/rag-interno.html" loading="lazy" title="Demo RAG interno Negocios Peña"></iframe></div>
+            <div class="demo-foot">Esto es ejemplo de lo que podemos hacer a medida tras un Diagnóstico 360.</div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 3 — TU HOJA DE RUTA ========== -->
+      <section id="ruta" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">03</div>
+          <span class="section-num">03 — Tu hoja de ruta</span>
+          <h1>Del estado actual al negocio que opera solo</h1>
+          <p class="subtitle">El camino completo con Workflow no es "te montamos un agente". Es cuatro escalones en orden: <strong style="color:var(--ink); font-style:normal;">entender → decidir → implementar → operar</strong>. Cada uno tiene un producto cerrado y se puede contratar por separado.</p>
+
+          <div class="reveal roadmap">
+            <div class="roadmap-track">
+              <div class="roadmap-step current">
+                <div class="step-circle"><span class="step-ic">●</span></div>
+                <div class="step-label">Estás aquí</div>
+                <h4>Hoy</h4>
+                <p>El negocio funciona, ha crecido y ya muestra el techo de lo que sostiene la operación actual.</p>
+                <span class="step-dur">Estado actual</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">i</div>
+                <div class="step-label">Producto cerrado</div>
+                <h4>Diagnóstico 360</h4>
+                <p>Auditoría completa por área. Roadmap priorizado. Documento Notion navegable + llamada de entrega. Hecho a medida según las áreas contratadas y el tamaño del negocio.</p>
+                <span class="step-dur">~ 2-3 días (1-5 a medida)</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">ii</div>
+                <div class="step-label">Solo si decides avanzar</div>
+                <h4>Implementación</h4>
+                <p>La base —fase 0 y 1— suele quedar lista en 1-3 semanas. Una fase 2 más ambiciosa toma más, y una fase 3 (ecosistemas completos, proyectos grandes) bastante más. Tú decides hasta dónde llegar.</p>
+                <span class="step-dur">Base 1-3 sem · fases 2-3 más</span>
+              </div>
+              <div class="roadmap-step">
+                <div class="step-circle">iii</div>
+                <div class="step-label">Operación recurrente</div>
+                <h4>Operación + escalado</h4>
+                <p>Mantenimiento mensual sobre lo entregado. Capacitación al equipo. Apps cerradas si aplican (facturación, RAG).</p>
+                <span class="step-dur">Continuo</span>
+              </div>
+            </div>
+          </div>
+
+          <svg class="sub-divider" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="12" x2="180" y2="12" stroke="currentColor" stroke-width="0.8"/><text x="200" y="17" text-anchor="middle" font-size="14" fill="currentColor" font-family="Georgia, serif">✦</text><line x1="220" y1="12" x2="360" y2="12" stroke="currentColor" stroke-width="0.8"/></svg>
+
+          <h2 class="reveal">Cómo se contrata</h2>
+          <p class="reveal hint">Tres reglas del modelo Workflow que vale conocer antes de la cita.</p>
+          <div class="reveal roadmap-options">
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 1 · ALCANCE COMPLETO</div>
+              <h5>Para tu tamaño, todo en una sola auditoría</h5>
+              <p>El negocio es uno solo, los procesos están entrelazados (ventas afecta operaciones, operaciones afecta administración). Auditamos las 4 áreas juntas — más rápido, más coherente y más barato que fragmentar.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 2 · CRÉDITO</div>
+              <h5>Si avanzas a implementación en 28 días, el diagnóstico se acredita al 100%</h5>
+              <p>El coste de la auditoría se descuenta del contrato de implementación. Premia decidir rápido, filtra a quien solo quería el papel.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 3 · NUNCA AL REVÉS</div>
+              <h5>Nunca implementamos sin diagnóstico</h5>
+              <p>Es la regla inviolable de Workflow. La tecnología amplifica procesos — si están rotos, los amplifica rotos. Implementar sobre diagnóstico real es lo único que justifica la inversión.</p>
+            </div>
+            <div class="ropt">
+              <div class="ropt-tag">REGLA 4 · TRATO DIRECTO</div>
+              <h5>Trabajas siempre con nosotros, no con terceros</h5>
+              <p>Dirigimos la ejecución técnica. Los perfiles del equipo se eligen al firmar la implementación, ajustados al roadmap concreto. Tú tratas con Workflow, no con cuatro proveedores.</p>
+            </div>
+          </div>
+
+          <p class="footer-note">Los precios no aparecen en este documento. La inversión depende del alcance del diagnóstico y del roadmap concreto. Se conversan en la cita, y solo si tú quieres.</p>
+        </div>
+      </section>
+
+      <!-- ========== SLIDE 4 — DIAGNÓSTICO 360 ========== -->
+      <section id="next" class="slide">
+        <div class="slide-accent"></div>
+        <div class="slide-pad">
+          <div class="bignum">04</div>
+          <span class="section-num">04 — La auditoría que te ofrecemos</span>
+          <h1>El Diagnóstico Empresarial 360</h1>
+          <p class="subtitle">La auditoría que te ofrecemos. <strong style="color:var(--ink); font-style:normal;">Entendemos cómo opera tu negocio por dentro, evaluamos oportunidades de IA y riesgos de ciberseguridad, y te entregamos un roadmap priorizado</strong> — todo presentado en una llamada guiada. La implementación es un servicio aparte que se cotiza después y la decides tú.</p>
+
+          <div class="reveal fases-compact">
+            <div class="fase-mini"><span class="fase-n">01</span><div class="fase-c"><h4>Auditoría de procesos</h4><p>Entrevista contigo + cuestionario a tu equipo. Mapa real de cómo opera el negocio.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">02</span><div class="fase-c"><h4>Dibujo BPMN</h4><p>Diagramamos los procesos críticos. Aparecen los pasos manuales y las dependencias.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">03</span><div class="fase-c"><h4>Optimización</h4><p>Limpiamos antes de pensar en tecnología. Si el proceso no es claro, no se automatiza.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">04</span><div class="fase-c"><h4>Stack y oportunidades de IA</h4><p>Automatización clásica vs IA aplicada. Cada oportunidad con su impacto.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">05</span><div class="fase-c"><h4>Ciberseguridad</h4><p>4 ángulos (accesos · datos · dependencias · control) en lenguaje de negocio.</p></div></div>
+            <div class="fase-mini"><span class="fase-n">06</span><div class="fase-c"><h4>Roadmap priorizado</h4><p>Quick wins → estructurales → estratégicos. Decides tú si se implementa.</p></div></div>
+          </div>
+
+          <div class="reveal recap-merged">
+            <div class="rm-left">
+              <div class="rm-kicker">Lo que recibes</div>
+              <h3>Documento Notion <em>"AI &amp; Cyber 360"</em></h3>
+              <p>Navegable, no un PDF muerto. Cuatro secciones: <strong>auditoría de procesos</strong>, <strong>oportunidades</strong>, <strong>riesgos cyber</strong> y <strong>roadmap</strong>. Lo entregamos en una llamada guiada donde recorremos el documento contigo.</p>
+            </div>
+            <div class="rm-right">
+              <div class="rm-kicker">Por qué con Workflow</div>
+              <ul>
+                <li><strong>Origen operativo.</strong> Venimos del lado del que ejecuta. Eso se nota al diagnosticar.</li>
+                <li><strong>Auditoría como filtro.</strong> Se cobra. Protege tu tiempo y el nuestro de curiosos.</li>
+                <li><strong>4 pilares bajo un techo.</strong> No te paseamos por 4 proveedores con discursos contradictorios.</li>
+                <li><strong>No somos los del paquete de $10.</strong> Cada base preconstruida se adapta al cliente real.</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="footer-note">Sin compromiso. La implementación del roadmap es un servicio aparte que se cotiza después, sobre el roadmap concreto — y la decides tú.</p>
+        </div>
+      </section>
+
+      <!-- ========== CLOSING ========== -->
+      <section class="closing">
+        <div class="cl-shapes">
+          <svg viewBox="0 0 400 220" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">
+              <rect x="40" y="30" width="180" height="28" rx="2"/>
+              <rect x="60" y="68" width="220" height="28" rx="2"/>
+              <rect x="30" y="106" width="200" height="28" rx="2"/>
+              <rect x="50" y="144" width="190" height="28" rx="2"/>
+              <path d="M 280 50 Q 320 80, 360 110 L 365 120 L 355 122 L 350 110 Q 310 80, 280 50" fill="currentColor" fill-opacity="0.3"/>
+            </g>
+          </svg>
+        </div>
+        <div class="cl-inner">
+          <img class="wf-logo" src="assets/workflow-logo-stacked.png" alt="Workflow">
+          <div class="cl-tag">Evolución estructural</div>
+          <p style="color:#fff8e6; font-size:22px; font-family:var(--fh); font-style:italic; font-weight:400; margin-bottom:10px; max-width:60ch;">El crecimiento depende de la estructura, no solo del esfuerzo.</p>
+          <div class="cl-pillars"><span>Estructura</span><span>Tecnología</span><span>Inteligencia</span><span>Crecimiento</span></div>
+
+          <div class="cta-card">
+            <div class="cta-text">
+              <div class="cta-kicker">SIGUIENTE PASO</div>
+              <h3>¿Una duda, o quieres avanzar con el Diagnóstico 360?</h3>
+              <p>Escríbenos por WhatsApp. Resolvemos cualquier duda sobre el documento o sobre Negocios Peña, o arrancamos directo con la contratación del Diagnóstico — lo que prefieras.</p>
+            </div>
+            <a class="cta-button" href="https://wa.me/51918983606?text=Hola%2C%20vi%20el%20documento%20de%20Workflow%20para%20Negocios%20Pe%C3%B1a%20y%20quiero%20avanzar%20con%20el%20Diagn%C3%B3stico%20360." target="_blank" rel="noopener">Escribir por WhatsApp  →</a>
+          </div>
+
+          <p>Documento preliminar — una lectura desde fuera y ejemplos del catálogo Workflow aplicados a tu negocio. Sin compromiso, sin precios: cualquier conversación de alcance o inversión va en la llamada, y solo si tú quieres.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <button class="fs-btn" id="fsBtn" aria-label="Pantalla completa">
+    <span class="label">Pantalla completa</span>
+    <svg class="icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6"/><path d="M21 9V3h-6"/><path d="M3 15v6h6"/><path d="M21 15v6h-6"/></svg>
+    <svg class="icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3"/><path d="M15 3v6h6"/><path d="M9 21v-6H3"/><path d="M15 21v-6h6"/></svg>
+  </button>
+
+  <script>
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          if (e.target.id === 'scoreVisual') { const f=document.getElementById('scoreFill'); if(f) f.style.width=(f.dataset.width||'30')+'%'; }
+          if (e.target.id === 'stats') { document.querySelectorAll('#stats .num').forEach(animateCounter); }
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.18 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target), decimals = parseInt(el.dataset.decimals||'0'), suffix = el.dataset.suffix||'', duration = 1300, start = performance.now();
+      function tick(now){ const t=Math.min((now-start)/duration,1), eased=1-Math.pow(1-t,3), v=target*eased; el.textContent=v.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',')+suffix; if(t<1) requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    }
+    document.querySelectorAll('.finding').forEach(f => f.querySelector('.finding-head').addEventListener('click', () => f.classList.toggle('open')));
+    document.querySelectorAll('.phase').forEach(p => p.querySelector('.phase-head').addEventListener('click', () => p.classList.toggle('open')));
+
+    const tocLinks = document.querySelectorAll('#toc a'), secs = document.querySelectorAll('section.slide');
+    const tocIO = new IntersectionObserver(entries => { entries.forEach(e => { if(e.isIntersecting) tocLinks.forEach(l => l.classList.toggle('active', l.dataset.section === e.target.id)); }); }, { rootMargin: '-30% 0px -55% 0px' });
+    secs.forEach(s => tocIO.observe(s));
+
+    const fsBtn = document.getElementById('fsBtn'), labelEl = fsBtn.querySelector('.label');
+    function isFs(){ return document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement; }
+    function enterFs(){ const el=document.documentElement; if(el.requestFullscreen)return el.requestFullscreen(); if(el.webkitRequestFullscreen)return el.webkitRequestFullscreen(); if(el.msRequestFullscreen)return el.msRequestFullscreen(); }
+    function exitFs(){ if(document.exitFullscreen)return document.exitFullscreen(); if(document.webkitExitFullscreen)return document.webkitExitFullscreen(); if(document.msExitFullscreen)return document.msExitFullscreen(); }
+    fsBtn.addEventListener('click', () => { isFs()?exitFs():enterFs(); });
+    function syncFsState(){ const on=!!isFs(); document.body.classList.toggle('is-fs',on); labelEl.textContent = on?'Salir de pantalla completa':'Pantalla completa'; }
+    document.addEventListener('fullscreenchange', syncFsState); document.addEventListener('webkitfullscreenchange', syncFsState); document.addEventListener('msfullscreenchange', syncFsState);
+    document.addEventListener('keydown', (e) => { if(e.key==='F11'){e.preventDefault();fsBtn.click();} if(e.key==='f' && !e.target.matches('input, textarea')){fsBtn.click();} });
+  </script>
+</body>
+</html>

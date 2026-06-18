@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Negocios Peña — Agente IA en WhatsApp</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --azul: #0060b1;
+      --azul-dark: #004a89;
+      --azul-deep: #003563;
+      --verde: #49c32c;
+      --verde-dark: #3aa322;
+      --verde-soft: #e6f7df;
+      --azul-soft: #e8f1f9;
+      --ink: #222c34;
+      --ink-2: #3d4a55;
+      --muted: #545454;
+      --muted-2: #7e7e7e;
+      --bg: #ffffff;
+      --bg-2: #f6f9fa;
+      --bg-3: #f1f4f7;
+      --border: #dce4ea;
+      --rojo: #c8302b;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    body {
+      font-family: var(--sans);
+      background: linear-gradient(135deg, var(--azul-deep) 0%, var(--ink) 50%, #2d3a45 100%);
+      min-height: 100vh; color: white; padding: 32px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(73,195,44,0.12), transparent 55%),
+        radial-gradient(ellipse at 88% 100%, rgba(0,96,177,0.18), transparent 55%);
+    }
+    h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; }
+
+    .header { text-align: center; max-width: 740px; position: relative; z-index: 1; }
+    .header .tag {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: rgba(73,195,44,0.15); color: var(--verde);
+      padding: 7px 15px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 16px; border: 1px solid rgba(73,195,44,0.35);
+    }
+    .header h1 { font-size: 30px; color: white; margin-bottom: 10px; }
+    .header p { color: rgba(255,255,255,0.78); font-size: 15px; line-height: 1.65; max-width: 60ch; margin: 0 auto; }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 380px) minmax(0, 420px);
+      gap: 32px; align-items: start; width: 100%; max-width: 880px;
+      position: relative; z-index: 1;
+    }
+    @media (max-width: 880px) {
+      .stage { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    /* ============== PHONE ============== */
+    .phone {
+      width: 100%; max-width: 360px;
+      background: #1f2937; border-radius: 36px; padding: 14px;
+      box-shadow: 0 0 0 2px #374151, 0 25px 50px rgba(0,0,0,0.50), 0 0 80px rgba(0,96,177,0.20);
+      position: relative;
+    }
+    .phone::before {
+      content: ''; position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 110px; height: 22px; background: #0f172a; border-radius: 16px; z-index: 2;
+    }
+    .phone-screen {
+      background: #0b141a; border-radius: 26px; overflow: hidden;
+      height: 720px; display: flex; flex-direction: column;
+    }
+
+    .wa-header {
+      background: #1f2c33; padding: 50px 14px 12px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid #2a3942;
+    }
+    .wa-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: white; padding: 3px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .wa-avatar img { width: 100%; height: auto; }
+    .wa-info h3 { font-size: 14px; color: #e9edef; font-weight: 600; }
+    .wa-info .status { font-size: 11px; color: #8696a0; display: flex; align-items: center; gap: 4px; }
+    .wa-info .status .dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .wa-chat {
+      flex: 1; padding: 16px 12px; overflow-y: auto;
+      background:
+        linear-gradient(rgba(11, 20, 26, 0.92), rgba(11, 20, 26, 0.92)),
+        repeating-linear-gradient(45deg, #0f1d24, #0f1d24 2px, #0b141a 2px, #0b141a 4px);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .wa-chat::-webkit-scrollbar { width: 4px; }
+    .wa-chat::-webkit-scrollbar-thumb { background: #2a3942; border-radius: 2px; }
+
+    .msg {
+      max-width: 82%; padding: 7px 10px 6px; border-radius: 7px;
+      font-size: 13.5px; line-height: 1.45; position: relative;
+      animation: msgIn 0.35s ease-out forwards; opacity: 0; transform: translateY(8px);
+      box-shadow: 0 1px 1px rgba(0,0,0,0.13);
+    }
+    @keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+    .msg .time { font-size: 10px; color: rgba(255,255,255,0.45); margin-left: 8px; float: right; margin-top: 2px; }
+    .msg.client { align-self: flex-end; background: #005c4b; color: #e9edef; border-top-right-radius: 0; }
+    .msg.agent { align-self: flex-start; background: #202c33; color: #e9edef; border-top-left-radius: 0; }
+    .msg .agent-tag {
+      font-size: 10px; color: var(--verde); font-weight: 700; letter-spacing: 0.5px;
+      margin-bottom: 3px; display: block; text-transform: uppercase;
+    }
+    .msg.system {
+      align-self: center; background: rgba(0,96,177,0.20); color: #b3dafc;
+      font-size: 11px; padding: 5px 10px; border-radius: 12px; max-width: 90%;
+      text-align: center; font-style: italic;
+    }
+
+    /* Lista escolar adjunta (cliente) */
+    .list-photo {
+      align-self: flex-end; max-width: 76%;
+      background: var(--bg); border-radius: 10px; overflow: hidden;
+      animation: msgIn 0.35s ease-out forwards; opacity: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.30);
+    }
+    .list-photo .lp-head {
+      background: var(--azul-soft); color: var(--azul);
+      padding: 6px 10px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-photo .lp-body { padding: 11px 13px; color: var(--ink); font-size: 11.5px; font-family: var(--mono); line-height: 1.6; }
+    .list-photo .lp-body .school { font-family: var(--sans); font-weight: 700; font-size: 12.5px; color: var(--azul); margin-bottom: 3px; }
+    .list-photo .lp-body .grade { font-family: var(--sans); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .list-photo .lp-body .item { display: block; }
+    .list-photo .lp-body .item::before { content: '☐  '; color: var(--muted-2); }
+
+    /* Tabla de cotización auto-generada */
+    .quote-card {
+      align-self: flex-start; max-width: 88%;
+      background: var(--bg); border-radius: 10px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      animation: msgIn 0.35s ease-out forwards; opacity: 0;
+    }
+    .quote-card .qc-head {
+      background: linear-gradient(135deg, var(--azul) 0%, var(--azul-dark) 100%);
+      color: white; padding: 9px 13px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .quote-card .qc-head .badge {
+      background: rgba(255,255,255,0.20); padding: 2px 8px; border-radius: 10px;
+      font-size: 9.5px; font-weight: 700;
+    }
+    .quote-card .qc-body { padding: 0; }
+    .quote-card .qc-row {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 8px;
+      padding: 7px 12px; border-bottom: 1px solid var(--border-soft);
+      font-size: 11.5px; color: var(--ink); align-items: center;
+    }
+    .quote-card .qc-row:last-of-type { border-bottom: none; }
+    .quote-card .qc-row.miss { background: #fef3f0; }
+    .quote-card .qc-row.miss .name { color: var(--rojo); }
+    .quote-card .qc-row .name { font-weight: 500; }
+    .quote-card .qc-row .qty { color: var(--muted-2); font-size: 10.5px; }
+    .quote-card .qc-row .price { font-weight: 700; color: var(--azul); font-size: 11.5px; min-width: 50px; text-align: right; }
+    .quote-card .qc-row.miss .price { color: var(--rojo); }
+    .quote-card .qc-foot {
+      background: var(--verde-soft); padding: 10px 13px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 2px solid var(--verde); font-size: 12px;
+    }
+    .quote-card .qc-foot .label { color: var(--ink-2); font-weight: 600; }
+    .quote-card .qc-foot .total { font-weight: 700; font-size: 17px; color: var(--verde-dark); }
+
+    /* Comprobante de reserva */
+    .booking-card {
+      align-self: flex-end; max-width: 80%;
+      background: var(--bg); border-radius: 10px; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      animation: msgIn 0.35s ease-out forwards; opacity: 0;
+    }
+    .booking-card .bk-head {
+      background: var(--verde); color: white; padding: 8px 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .booking-card .bk-body { padding: 11px 14px; color: var(--ink); font-size: 12px; }
+    .booking-card .bk-body .code {
+      font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--azul);
+      letter-spacing: 1.5px; margin: 4px 0 8px;
+    }
+    .booking-card .bk-body .row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 11.5px; }
+    .booking-card .bk-body .row span:first-child { color: var(--muted); }
+
+    .typing {
+      align-self: flex-start; background: #202c33; padding: 10px 14px;
+      border-radius: 7px; border-top-left-radius: 0;
+      display: flex; gap: 4px; align-items: center;
+    }
+    .typing span {
+      width: 6px; height: 6px; background: #8696a0; border-radius: 50%;
+      animation: typingBounce 1.3s ease-in-out infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .wa-input {
+      padding: 8px 10px; background: #1f2c33;
+      display: flex; gap: 8px; align-items: center;
+      border-top: 1px solid #2a3942;
+    }
+    .wa-input .input-pill { flex: 1; background: #2a3942; border-radius: 22px; padding: 9px 14px; color: #8696a0; font-size: 13px; }
+    .wa-input .send { width: 38px; height: 38px; border-radius: 50%; background: #00a884; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+
+    /* ============== SIDE PANEL ============== */
+    .behind {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px; padding: 24px; align-self: stretch;
+      backdrop-filter: blur(10px);
+    }
+    .behind h3 {
+      font-size: 12.5px; color: var(--verde); letter-spacing: 1.6px; font-weight: 700;
+      text-transform: uppercase; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .behind h3::before {
+      content: ''; width: 8px; height: 8px; background: var(--verde); border-radius: 50%;
+      box-shadow: 0 0 12px var(--verde);
+    }
+    .behind h2 { font-size: 19px; color: white; margin-bottom: 18px; }
+    .step {
+      display: flex; gap: 14px; padding: 14px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.10);
+      opacity: 0.35; transition: all 0.4s ease;
+    }
+    .step.active { opacity: 1; }
+    .step.active .step-num {
+      background: var(--verde); color: white; transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(73,195,44,0.5);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(0,96,177,0.20); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; flex-shrink: 0;
+      transition: all 0.4s ease;
+    }
+    .step-body h4 { font-size: 13.5px; color: white; margin-bottom: 4px; font-weight: 700; }
+    .step-body p { font-size: 12px; color: rgba(255,255,255,0.65); line-height: 1.55; }
+
+    /* ============== CONTROLS ============== */
+    .controls {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px;
+      position: relative; z-index: 1;
+    }
+    .controls button {
+      padding: 11px 24px;
+      background: var(--verde); color: white;
+      border: none; cursor: pointer; border-radius: 6px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+      transition: all 0.2s; box-shadow: 0 6px 16px rgba(73,195,44,0.30);
+    }
+    .controls button:hover { background: var(--verde-dark); transform: translateY(-1px); }
+    .controls button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .controls button.alt { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.25); box-shadow: none; }
+    .controls button.alt:hover { background: rgba(255,255,255,0.15); }
+
+    .footer-rule {
+      max-width: 720px; text-align: center; color: rgba(255,255,255,0.6);
+      font-size: 13px; padding: 18px;
+      border-top: 1px dashed rgba(255,255,255,0.15); margin-top: 16px;
+      position: relative; z-index: 1;
+    }
+    .footer-rule strong { color: var(--verde); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="tag">Demo interactiva</span>
+    <h1>Tu agente para campaña escolar en WhatsApp</h1>
+    <p>A la izquierda lo que ve una mamá que llega con la lista del colegio. A la derecha, lo que pasa por dentro mientras el agente lee la lista, cotiza ítem por ítem, ve qué hay en cada sucursal y separa la mercadería.</p>
+  </div>
+
+  <div class="stage">
+
+    <!-- PHONE -->
+    <div class="phone">
+      <div class="phone-screen">
+        <div class="wa-header">
+          <div class="wa-avatar"><img src="../assets/np-logo.jpg" alt="Negocios Peña"></div>
+          <div class="wa-info">
+            <h3>Negocios Peña</h3>
+            <div class="status"><span class="dot"></span> en línea</div>
+          </div>
+        </div>
+        <div class="wa-chat" id="chat"></div>
+        <div class="wa-input">
+          <div class="input-pill">Escribe un mensaje…</div>
+          <div class="send">➤</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEHIND THE SCENES -->
+    <div class="behind">
+      <h3>Lo que pasa por dentro</h3>
+      <h2>Las 6 piezas del flujo</h2>
+
+      <div class="step" data-step="1">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Mensaje recibido — un solo número</h4>
+          <p>Los 3 WhatsApp publicados redirigen aquí. La señora Rosa escribe — el agente revisa si tiene historial. Es la primera vez: la guarda como cliente nueva.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Reconoce el contexto: campaña escolar</h4>
+          <p>Detecta el colegio mencionado, abre el contexto de «lista de útiles» y le pide la foto o el texto. Sin formulario, sin menú: en lenguaje natural.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Lee la lista — OCR + cruce con catálogo</h4>
+          <p>Reconoce los 24 ítems del Salesiano 3° primaria, los cruza contra el catálogo del negocio, encuentra precio actual y stock por sucursal. Tarda segundos.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Cotización con honestidad de stock</h4>
+          <p>Muestra todos los ítems con su precio. Marca en rojo los que no están en Mercado Modelo — y dice exactamente qué sucursal sí los tiene.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Resuelve el traslado entre sucursales</h4>
+          <p>Ofrece dos opciones reales: consolidar todo en Mercado Modelo (lo trae de Chulucanas para mañana) o llevarse hoy lo disponible. El cliente decide.</p>
+        </div>
+      </div>
+
+      <div class="step" data-step="6">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Reserva con código · paga en caja</h4>
+          <p>Genera el código de retiro, lo entrega al cliente. La mercadería queda apartada 24 h. Pago en caja al recoger — sin pasarela, sin fricción.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls">
+    <button id="play">▶  Reproducir conversación</button>
+    <button id="reset" class="alt">↻  Reiniciar</button>
+  </div>
+
+  <p class="footer-rule">
+    <strong>Regla de oro</strong> &nbsp;El agente cotiza, separa la mercadería y deriva entre sucursales — el cobro y la entrega siguen siendo del local. Si una lista trae un ítem que no figura en el catálogo o un código raro, lo deriva a la persona de tienda en lugar de inventar precio. Nunca al revés.
+  </p>
+
+<script>
+  const conversation = [
+    { type: 'system', text: 'Lunes 18:42 · número desconocido · cliente nueva' },
+    { type: 'client', text: 'Buenas, quería saber si tienen los útiles del Salesiano 3ro de primaria para mi hijo', time: '18:42', step: 1 },
+    { type: 'typing', delay: 1200, step: 1 },
+    { type: 'agent', text: '¡Buenas tardes! Bienvenida a Negocios Peña 📚\n\nClaro que sí, manejamos las listas de los colegios de Piura para esta campaña. ¿Me puedes pasar la lista del Salesiano 3° primaria — una foto sirve, o si la tienes en texto también — y te armo la cotización en un momento?', time: '18:43', step: 2 },
+    { type: 'list-photo', step: 2, content: {
+        school: 'COLEGIO SALESIANO DON BOSCO',
+        grade: '3° de Primaria · Lista 2026',
+        items: [
+          '2  Cuadernos rayados 100 hojas',
+          '2  Cuadernos cuadriculados 100 hojas',
+          '1  Cuaderno de dibujo A4',
+          '1  Caja temperas 12 colores',
+          '1  Caja crayones 24 colores',
+          '1  Caja plumones gruesos 12 colores',
+          '2  Cartulinas blancas A3',
+          '4  Lápices de mina 2B',
+          '2  Borradores blandos',
+          '1  Tajador con depósito',
+          '1  Regla 30 cm',
+          '1  Pegamento en barra grande',
+          '1  Tijera punta roma',
+          '6  Folders A4 manila',
+          '— ver 9 más —'
+        ]
+    }},
+    { type: 'system', text: 'Lista recibida · 24 ítems detectados · cruzando con catálogo…', step: 3 },
+    { type: 'typing', delay: 2400, step: 3 },
+    { type: 'agent', text: 'Listo Rosa, te armé la cotización completa. Ojo a los 3 ítems en rojo — esos hoy no están en la tienda del Mercado Modelo, pero sí los tenemos en la sucursal de Chulucanas 👇', time: '18:44', step: 4 },
+    { type: 'quote-card', step: 4, content: {
+        school: '3° PRIMARIA · SALESIANO',
+        items_n: 24,
+        rows: [
+          { name: 'Cuaderno rayado 100h', qty: 'x2', price: 'S/ 11.00' },
+          { name: 'Cuaderno cuadriculado 100h', qty: 'x2', price: 'S/ 11.00' },
+          { name: 'Cuaderno de dibujo A4', qty: 'x1', price: 'S/ 6.50' },
+          { name: 'Témperas x12 Faber-Castell', qty: 'x1', price: 'S/ 14.90', miss: true },
+          { name: 'Crayones x24 Layconsa', qty: 'x1', price: 'S/ 9.80' },
+          { name: 'Plumones gruesos x12', qty: 'x1', price: 'S/ 12.00', miss: true },
+          { name: 'Cartulinas blancas A3', qty: 'x2', price: 'S/ 3.00' },
+          { name: 'Lápices 2B Mongol', qty: 'x4', price: 'S/ 4.40' },
+          { name: 'Borradores blandos Pelikan', qty: 'x2', price: 'S/ 2.20' },
+          { name: 'Pegamento Tekno barra 40g', qty: 'x1', price: 'S/ 4.50', miss: true },
+          { name: '… 14 ítems más', qty: '', price: 'S/ 67.30' }
+        ],
+        total: 'S/ 146.60'
+    }},
+    { type: 'agent', text: '**21 de 24 ítems** disponibles en Mercado Modelo. Los 3 marcados (témperas, plumones, pegamento Tekno) están en Chulucanas y los podemos trasladar para mañana al mediodía.\n\nDos opciones:\n\n🅰️ Consolido todo en Mercado Modelo — los 3 que faltan los movemos desde Chulucanas, listos mañana 1pm.\n🅱️ Te llevas hoy lo que hay (21 ítems) y pasas otra vez por los 3 — o los compras en Chulucanas si te queda más cerca.\n\n¿Qué prefieres?', time: '18:45', step: 4 },
+    { type: 'client', text: 'La A, prefiero recoger todo junto mañana', time: '18:46', step: 5 },
+    { type: 'typing', delay: 1300, step: 5 },
+    { type: 'agent', text: '¡Perfecto! Ya separé los 21 ítems en el Mercado Modelo y le mandé pedido a la sucursal de Chulucanas para los otros 3. Llegan mañana antes de las 13:00.\n\nTe paso el código de reserva para que lo presentes en caja 👇', time: '18:46', step: 6 },
+    { type: 'booking-card', step: 6, content: {
+        code: 'NP-2026-4738',
+        list: 'Lista 3° primaria · Salesiano',
+        total: 'S/ 146.60',
+        pickup: 'Mar 14 may · desde 13:00',
+        place: 'Mercado Modelo · Tienda #22',
+        payment: 'En caja al recoger'
+    }},
+    { type: 'system', text: 'Reserva creada · NP-2026-4738 · 24 ítems · 2 sucursales · pago en caja', step: 6 },
+    { type: 'typing', delay: 1200, step: 6 },
+    { type: 'agent', text: 'Mañana a partir de la 1pm puedes pasar. El código **NP-2026-4738** lo das en caja, ahí lo escanean y pagas S/ 146.60.\n\nSi necesitas cambiar algo, agregar un ítem o si tu hijo quiere los cuadernos forrados (S/ 1 c/u el forrado mica), me escribes y te lo dejamos listo también.\n\nGracias Rosa, hasta mañana 👋', time: '18:47', step: 6 }
+  ];
+
+  const chatEl = document.getElementById('chat');
+  const playBtn = document.getElementById('play');
+  const resetBtn = document.getElementById('reset');
+  let playing = false;
+
+  function clearChat() { chatEl.innerHTML = ''; document.querySelectorAll('.step').forEach(s => s.classList.remove('active')); }
+  function activateStep(n) {
+    if (!n) return;
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const stepEl = document.querySelector(`.step[data-step="${n}"]`);
+    if (stepEl) stepEl.classList.add('active');
+  }
+
+  function addMsg(item) {
+    if (item.type === 'typing') {
+      const t = document.createElement('div');
+      t.className = 'typing';
+      t.innerHTML = '<span></span><span></span><span></span>';
+      chatEl.appendChild(t); chatEl.scrollTop = chatEl.scrollHeight; activateStep(item.step);
+      return new Promise(res => setTimeout(() => { t.remove(); res(); }, item.delay));
+    }
+    if (item.type === 'list-photo') {
+      const el = document.createElement('div');
+      el.className = 'list-photo';
+      const itemsHtml = item.content.items.map(i => `<span class="item">${i}</span>`).join('');
+      el.innerHTML = `<div class="lp-head">📎 Foto adjunta · lista_utiles.jpg</div><div class="lp-body"><div class="school">${item.content.school}</div><div class="grade">${item.content.grade}</div>${itemsHtml}</div>`;
+      chatEl.appendChild(el); chatEl.scrollTop = chatEl.scrollHeight; activateStep(item.step);
+      requestAnimationFrame(() => { el.style.opacity = 1; }); return;
+    }
+    if (item.type === 'quote-card') {
+      const el = document.createElement('div');
+      el.className = 'quote-card';
+      const rowsHtml = item.content.rows.map(r => `<div class="qc-row ${r.miss ? 'miss' : ''}"><span class="name">${r.name}${r.miss ? ' ⚠' : ''}</span><span class="qty">${r.qty}</span><span class="price">${r.price}</span></div>`).join('');
+      el.innerHTML = `<div class="qc-head"><span>📋 COTIZACIÓN · ${item.content.school}</span><span class="badge">${item.content.items_n} ítems</span></div><div class="qc-body">${rowsHtml}</div><div class="qc-foot"><span class="label">TOTAL</span><span class="total">${item.content.total}</span></div>`;
+      chatEl.appendChild(el); chatEl.scrollTop = chatEl.scrollHeight; activateStep(item.step);
+      requestAnimationFrame(() => { el.style.opacity = 1; }); return;
+    }
+    if (item.type === 'booking-card') {
+      const el = document.createElement('div');
+      el.className = 'booking-card';
+      el.innerHTML = `<div class="bk-head">✓  Reserva creada</div><div class="bk-body"><div class="code">${item.content.code}</div><div class="row"><span>Lista</span><span>${item.content.list}</span></div><div class="row"><span>Total</span><strong>${item.content.total}</strong></div><div class="row"><span>Retiro</span><span>${item.content.pickup}</span></div><div class="row"><span>Tienda</span><span>${item.content.place}</span></div><div class="row"><span>Pago</span><span>${item.content.payment}</span></div></div>`;
+      chatEl.appendChild(el); chatEl.scrollTop = chatEl.scrollHeight; activateStep(item.step);
+      requestAnimationFrame(() => { el.style.opacity = 1; }); return;
+    }
+    const d = document.createElement('div');
+    if (item.type === 'system') {
+      d.className = 'msg system'; d.textContent = item.text;
+    } else {
+      d.className = 'msg ' + item.type;
+      let inner = '';
+      if (item.type === 'agent') inner += '<span class="agent-tag">Asistente Negocios Peña</span>';
+      inner += item.text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      inner += `<span class="time">${item.time || ''}</span>`;
+      d.innerHTML = inner;
+    }
+    chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; activateStep(item.step);
+  }
+
+  async function play() {
+    if (playing) return;
+    playing = true; playBtn.disabled = true; clearChat();
+    for (const item of conversation) {
+      if (item.type === 'typing') { await addMsg(item); }
+      else {
+        addMsg(item);
+        let pause = 1900;
+        if (item.type === 'list-photo') pause = 2500;
+        if (item.type === 'quote-card') pause = 3000;
+        if (item.type === 'booking-card') pause = 2600;
+        if (item.type === 'system') pause = 1400;
+        if (item.type === 'client') pause = 1100;
+        await new Promise(r => setTimeout(r, pause));
+      }
+    }
+    playing = false; playBtn.disabled = false;
+  }
+
+  playBtn.addEventListener('click', play);
+  resetBtn.addEventListener('click', () => { if (!playing) clearChat(); });
+  setTimeout(play, 600);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Negocios Peña — Memoria interna (RAG)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --azul: #0060b1; --azul-dark: #004a89;
+      --verde: #49c32c; --verde-dark: #3aa322; --verde-soft: #e6f7df;
+      --azul-soft: #e8f1f9;
+      --ink: #222c34; --ink-2: #3d4a55; --muted: #545454; --muted-2: #7e7e7e;
+      --bg: #ffffff; --bg-2: #f6f9fa; --bg-3: #f1f4f7;
+      --border: #dce4ea; --border-soft: #eaeef0;
+      --rojo: #c8302b; --amber: #ffc100;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    body { font-family: var(--sans); background: var(--bg-3); color: var(--ink); padding: 20px 18px 60px; }
+    h1, h2, h3, h4 { color: var(--ink); font-weight: 700; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 22px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(34,44,52,0.04);
+    }
+    .topbar .brand { display: flex; align-items: center; gap: 12px; }
+    .topbar .logo-frame { width: 44px; height: 44px; background: var(--bg); padding: 2px; border: 1px solid var(--border); border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .topbar .logo-frame img { width: 100%; height: auto; }
+    .topbar h1 { font-size: 17px; color: var(--ink); }
+    .topbar .sub { font-size: 10.5px; color: var(--muted-2); letter-spacing: 1.4px; font-weight: 600; text-transform: uppercase; }
+    .top-stats { display: flex; gap: 22px; margin-left: auto; }
+    .top-stat { text-align: center; }
+    .top-stat .v { font-size: 19px; font-weight: 700; color: var(--azul); line-height: 1; }
+    .top-stat .l { font-size: 10px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 4px; font-weight: 600; }
+
+    /* Main app layout */
+    .app { display: grid; grid-template-columns: 280px 1fr; gap: 14px; min-height: 700px; }
+    @media (max-width: 920px) { .app { grid-template-columns: 1fr; } }
+
+    /* Sidebar conversaciones */
+    .conv-sidebar { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+    .conv-sidebar .csh {
+      padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg-2);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .conv-sidebar .csh h3 { font-size: 13px; }
+    .conv-sidebar .new-btn {
+      background: var(--azul); color: white; border: none; padding: 7px 12px; border-radius: 5px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .conv-sidebar .cs-body { padding: 8px; overflow-y: auto; flex: 1; }
+    .conv-sidebar .conv-item {
+      padding: 10px 12px; border-radius: 5px; cursor: pointer;
+      transition: background 0.15s; margin-bottom: 2px;
+    }
+    .conv-sidebar .conv-item:hover { background: var(--bg-2); }
+    .conv-sidebar .conv-item.active { background: var(--azul-soft); border-left: 3px solid var(--azul); padding-left: 9px; }
+    .conv-sidebar .conv-item h4 {
+      font-size: 12.5px; color: var(--ink); font-weight: 600; line-height: 1.35;
+      margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .conv-sidebar .conv-item .meta { font-size: 10.5px; color: var(--muted-2); display: flex; gap: 7px; }
+    .conv-sidebar .conv-item .meta .who { color: var(--azul); font-weight: 600; }
+    .conv-sidebar .cs-foot {
+      padding: 12px 14px; border-top: 1px solid var(--border); background: var(--bg-2);
+      font-size: 11px; color: var(--muted-2); line-height: 1.55;
+    }
+    .conv-sidebar .cs-foot b { color: var(--azul); }
+
+    /* Chat principal */
+    .chat-main { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-head {
+      padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--bg-2);
+      display: flex; gap: 13px; align-items: center;
+    }
+    .chat-head .bot-av {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--azul), var(--verde));
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700;
+    }
+    .chat-head .info h3 { font-size: 14.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .chat-head .info h3 .src {
+      font-size: 9.5px; padding: 2px 8px; border-radius: 10px;
+      background: var(--verde-soft); color: var(--verde-dark);
+      letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; border: 1px solid var(--verde);
+    }
+    .chat-head .info .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .chat-body {
+      flex: 1; padding: 20px 24px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+      max-height: 540px; min-height: 480px; background: var(--bg-3);
+    }
+
+    .msg-block { display: flex; gap: 12px; max-width: 90%; }
+    .msg-block.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-block .av-block {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; color: white;
+    }
+    .msg-block.user .av-block { background: var(--ink); }
+    .msg-block.bot .av-block { background: linear-gradient(135deg, var(--azul), var(--verde)); }
+    .msg-block .msg-content { flex: 1; min-width: 0; }
+    .msg-block .who {
+      font-size: 11px; color: var(--muted-2); font-weight: 600; margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+    .msg-block .who b { color: var(--ink); font-weight: 700; }
+    .msg-block.user .who { text-align: right; }
+    .msg-block .bubble {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px 16px; font-size: 13.5px; color: var(--ink); line-height: 1.6;
+    }
+    .msg-block.user .bubble { background: var(--azul); color: white; border-color: var(--azul); }
+    .msg-block .bubble strong { color: var(--ink); font-weight: 700; }
+    .msg-block.user .bubble strong { color: white; }
+    .msg-block .bubble ul { margin: 8px 0 0 18px; }
+    .msg-block .bubble li { margin-bottom: 4px; font-size: 13px; }
+    .msg-block .bubble .quoted {
+      background: var(--bg-3); border-left: 3px solid var(--verde);
+      padding: 8px 12px; margin: 10px 0 0; font-size: 12.5px;
+      color: var(--ink-2); font-style: italic;
+    }
+
+    /* Sources cited */
+    .sources {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .sources .src-label {
+      font-size: 9.5px; color: var(--muted); letter-spacing: 1.2px;
+      text-transform: uppercase; font-weight: 700; width: 100%; margin-bottom: 2px;
+    }
+    .source-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; background: var(--azul-soft); border: 1px solid var(--azul);
+      border-radius: 11px; font-size: 11px; color: var(--azul); font-weight: 600;
+    }
+    .source-tag::before { content: '📄'; font-size: 10px; }
+
+    /* Input */
+    .chat-input {
+      padding: 14px 18px; background: var(--bg-2); border-top: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: center;
+    }
+    .chat-input .input-field {
+      flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 22px;
+      padding: 11px 18px; font-size: 13.5px; color: var(--muted);
+    }
+    .chat-input .send-btn {
+      background: var(--azul); color: white; padding: 11px 20px; border-radius: 22px;
+      border: none; font-size: 13px; font-weight: 700; cursor: pointer; letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .chat-input-meta {
+      padding: 6px 18px 12px; background: var(--bg-2); font-size: 10.5px;
+      color: var(--muted-2); letter-spacing: 0.3px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-input-meta b { color: var(--azul); font-weight: 700; }
+
+    /* Sugerencias rápidas */
+    .suggestions {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .sug {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 18px;
+      padding: 7px 14px; font-size: 12px; color: var(--ink-2);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .sug:hover { background: var(--azul-soft); border-color: var(--azul); color: var(--azul); }
+
+    .footer-note { font-size: 12px; color: var(--muted-2); text-align: center; padding: 20px; border-top: 1px dashed var(--border); margin-top: 14px; font-style: italic; max-width: 80ch; margin-left: auto; margin-right: auto; }
+    .footer-note strong { color: var(--azul); font-style: normal; font-weight: 700; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-frame"><img src="../assets/np-logo.jpg" alt="Negocios Peña"></div>
+        <div>
+          <h1>Memoria interna · Negocios Peña</h1>
+          <div class="sub">ASISTENTE PARA EL EQUIPO · NO DEPENDER DE UNA SOLA PERSONA</div>
+        </div>
+      </div>
+      <div class="top-stats">
+        <div class="top-stat"><div class="v">847</div><div class="l">Docs indexados</div></div>
+        <div class="top-stat"><div class="v">12</div><div class="l">Personas con acceso</div></div>
+        <div class="top-stat"><div class="v">23</div><div class="l">Preguntas hoy</div></div>
+      </div>
+    </div>
+
+    <div class="app">
+
+      <!-- Sidebar conversaciones -->
+      <aside class="conv-sidebar">
+        <div class="csh">
+          <h3>Conversaciones</h3>
+          <button class="new-btn">＋ Nueva</button>
+        </div>
+        <div class="cs-body">
+          <div class="conv-item active">
+            <h4>Cotizar Salesiano 3° primaria</h4>
+            <div class="meta"><span class="who">Carlos · M.Modelo</span><span>· hoy</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Descuento Vallesol mayorista</h4>
+            <div class="meta"><span class="who">Ana · admin</span><span>· hoy</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Proveedor de Témperas FC</h4>
+            <div class="meta"><span class="who">Lucy · Chulucanas</span><span>· ayer</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Quién aprueba crédito a 30 días</h4>
+            <div class="meta"><span class="who">Pedro · ventas</span><span>· ayer</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Política de cambio sin boleta</h4>
+            <div class="meta"><span class="who">Ana · admin</span><span>· lun</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Lista San Ignacio 5° secundaria</h4>
+            <div class="meta"><span class="who">Carlos · M.Modelo</span><span>· lun</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Horario despacho Pacaipampa</h4>
+            <div class="meta"><span class="who">Tito · Pacaipampa</span><span>· dom</span></div>
+          </div>
+          <div class="conv-item">
+            <h4>Margen sugerido cuadernos Layconsa</h4>
+            <div class="meta"><span class="who">Don Juan · titular</span><span>· vie</span></div>
+          </div>
+        </div>
+        <div class="cs-foot">
+          <b>Conocimiento indexado:</b> listas escolares 2026 (24 colegios) · catálogo de productos · precios B2B · proveedores · políticas internas · histórico de pedidos.
+        </div>
+      </aside>
+
+      <!-- Chat principal -->
+      <main class="chat-main">
+        <div class="chat-head">
+          <div class="bot-av">P</div>
+          <div class="info">
+            <h3>Memoria Peña <span class="src">RAG · ENTRENADO CON TUS DATOS</span></h3>
+            <div class="meta">Pregunta lo que sabría la persona que lleva 20 años aquí — sin tener que interrumpirla.</div>
+          </div>
+        </div>
+
+        <div class="chat-body">
+
+          <div class="msg-block user">
+            <div class="av-block">CA</div>
+            <div class="msg-content">
+              <div class="who">Carlos · <b>Mostrador M. Modelo</b> · 10:42</div>
+              <div class="bubble">¿Cómo cotizamos la lista del Salesiano 3° primaria? Vino una señora preguntando y don Juan no contesta el celular.</div>
+            </div>
+          </div>
+
+          <div class="msg-block bot">
+            <div class="av-block">P</div>
+            <div class="msg-content">
+              <div class="who"><b>Memoria Peña</b> · 10:42</div>
+              <div class="bubble">
+                <strong>Cotización lista Salesiano 3° primaria · campaña 2026:</strong>
+                <ul>
+                  <li>24 ítems en total · costo base <strong>S/ 146.60</strong></li>
+                  <li>21 ítems en stock <strong>Mercado Modelo</strong></li>
+                  <li>3 ítems solo en <strong>Chulucanas</strong>: témperas FC x12, plumones gruesos x12, pegamento Tekno barra 40g</li>
+                </ul>
+                <p style="margin-top:10px;">Procedimiento actual con clientes del Salesiano:</p>
+                <ul>
+                  <li>Cotizar los 24 ítems (precios actualizados al 14 may)</li>
+                  <li>Ofrecer 2 opciones: consolidar todo en M. Modelo (trasladando los 3 desde Chulucanas, 24 h) o llevar parcial hoy</li>
+                  <li>Generar código de reserva NP- + año + #correlativo</li>
+                  <li>Pago en caja al recoger — política Peña: no se cobra adelanto a particulares</li>
+                </ul>
+                <div class="quoted">Nota de don Juan (15 feb 2025): "A los del Salesiano les damos siempre la opción de consolidar — son fieles desde el 2008, vale la pena el traslado".</div>
+                <div class="sources">
+                  <div class="src-label">Fuentes consultadas:</div>
+                  <span class="source-tag">listas-escolares-2026.xlsx</span>
+                  <span class="source-tag">catálogo-precios-mayo.xlsx</span>
+                  <span class="source-tag">stock-en-vivo</span>
+                  <span class="source-tag">políticas-comerciales.md</span>
+                  <span class="source-tag">nota-don-juan-feb25.txt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-block user">
+            <div class="av-block">CA</div>
+            <div class="msg-content">
+              <div class="who">Carlos · <b>Mostrador M. Modelo</b> · 10:44</div>
+              <div class="bubble">Perfecto. Y si quiere los cuadernos forrados con mica, ¿cuánto cobramos por unidad?</div>
+            </div>
+          </div>
+
+          <div class="msg-block bot">
+            <div class="av-block">P</div>
+            <div class="msg-content">
+              <div class="who"><b>Memoria Peña</b> · 10:44</div>
+              <div class="bubble">
+                <strong>Forrado de cuadernos con mica:</strong>
+                <ul>
+                  <li><strong>S/ 1.00</strong> por cuaderno (incluye mica + etiquetado con nombre)</li>
+                  <li>Lo hace <strong>Rosita</strong> en Mercado Modelo (mañanas) o <strong>Marisol</strong> en Chulucanas (todo el día)</li>
+                  <li>Se cobra al momento del retiro, no al separar la reserva</li>
+                </ul>
+                <p style="margin-top:10px;">Si la mamá quiere los 9 cuadernos forrados, son <strong>S/ 9.00</strong> adicionales al total de S/ 146.60 = <strong>S/ 155.60</strong> total.</p>
+                <div class="quoted">Tip operativo (Rosita, 2024): "El forrado lo hago en lotes — si me avisas el día anterior, lo tengo listo cuando recoja el cliente. Si me lo piden al momento, demoro ~25 minutos por 10 cuadernos".</div>
+                <div class="sources">
+                  <div class="src-label">Fuentes consultadas:</div>
+                  <span class="source-tag">políticas-comerciales.md</span>
+                  <span class="source-tag">servicios-adicionales.md</span>
+                  <span class="source-tag">turnos-personal.xlsx</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-block user">
+            <div class="av-block">CA</div>
+            <div class="msg-content">
+              <div class="who">Carlos · <b>Mostrador M. Modelo</b> · 10:45</div>
+              <div class="bubble">Gracias, una última. La señora dice que su esposo tiene una óptica y necesitan papelería de oficina, ¿le damos precio mayorista o pasa como particular?</div>
+            </div>
+          </div>
+
+          <div class="msg-block bot">
+            <div class="av-block">P</div>
+            <div class="msg-content">
+              <div class="who"><b>Memoria Peña</b> · 10:46</div>
+              <div class="bubble">
+                <strong>Decisión: pasa como particular hoy. Para mayorista, hay que registrar la empresa.</strong>
+                <p style="margin-top:8px;">Criterio para mayorista B2B (política Peña):</p>
+                <ul>
+                  <li>RUC activo y habido en SUNAT</li>
+                  <li>Compromiso de compra mensual mínimo (a definir con ventas)</li>
+                  <li>Datos del responsable de compras y forma de pago acordada (contado o crédito 30 días)</li>
+                </ul>
+                <p style="margin-top:10px;">Si quieren mayorista, deriva a <strong>Pedro (ventas B2B, +51 994 232 144)</strong>. Él los registra y les da acceso al portal mayorista. Mientras tanto, le vendes hoy a precio particular.</p>
+                <div class="quoted">⚠ Atención: <strong>no improvisar descuentos de B2B en mostrador</strong> sin registrar primero. La política se actualizó el 02 mar 2026 después del caso del cliente Inmobiliaria del Norte que pidió mayorista, recibió descuento y nunca volvió a comprar.</div>
+                <div class="sources">
+                  <div class="src-label">Fuentes consultadas:</div>
+                  <span class="source-tag">políticas-mayorista.md</span>
+                  <span class="source-tag">contactos-equipo.md</span>
+                  <span class="source-tag">nota-marzo-2026.txt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="chat-input">
+          <div class="input-field">Escribe tu pregunta…</div>
+          <button class="send-btn">Preguntar ➤</button>
+        </div>
+        <div class="chat-input-meta">
+          <span>Las respuestas se basan en <b>documentos reales de Negocios Peña</b>. Si la respuesta no está en los datos, lo dice claramente.</span>
+          <span>v1.2 · datos al 14 may</span>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- Sugerencias rápidas -->
+    <div style="margin-top: 14px; padding: 16px 22px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;">
+      <div style="font-size: 11px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; font-weight: 700; margin-bottom: 10px;">Preguntas frecuentes del equipo</div>
+      <div class="suggestions">
+        <div class="sug">¿Qué colegios tenemos en campaña 2026?</div>
+        <div class="sug">Política de cambio sin boleta</div>
+        <div class="sug">Margen mínimo cuadernos</div>
+        <div class="sug">Horario de despacho de Pacaipampa</div>
+        <div class="sug">¿Cómo cotizar pedido grande de notaría?</div>
+        <div class="sug">Proveedores de témperas y precios</div>
+        <div class="sug">Lista Vallesol 4° secundaria</div>
+        <div class="sug">¿Quién aprueba crédito 30 días?</div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      <strong>Cómo funciona:</strong> el asistente está entrenado con los documentos reales del negocio (listas escolares, políticas, catálogo, notas del fundador, contactos del equipo). El equipo le pregunta lo que normalmente preguntaría a la persona que lleva 20 años — <em>sin tener que interrumpirla</em>. Cuando la respuesta no está clara o no figura, lo dice y deriva al humano correcto. <strong>El conocimiento crítico deja de vivir solo en una cabeza.</strong>
+    </p>
+
+  </div>
+</body>
+</html>
