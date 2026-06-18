@@ -936,5 +936,33 @@
     document.addEventListener('fullscreenchange', syncFsState); document.addEventListener('webkitfullscreenchange', syncFsState); document.addEventListener('msfullscreenchange', syncFsState);
     document.addEventListener('keydown', (e) => { if(e.key==='F11'){e.preventDefault();fsBtn.click();} if(e.key==='f' && !e.target.matches('input, textarea')){fsBtn.click();} });
   </script>
+
+  <!-- Demos en "cargar al tocar" — evita que las 8 demos animadas se ejecuten todas a la vez -->
+  <style>
+    .demo-facade{position:relative;height:680px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--elev);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;transition:border-color .2s ease, background .2s ease;text-align:center;padding:0 24px;}
+    .demo-facade:hover{border-color:var(--accent);background:var(--bg2);}
+    .demo-facade .pf-ico{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--on-primary,#1a2530);font-size:26px;}
+    .demo-facade .pf-txt{font-family:var(--fh,Georgia),serif;font-style:italic;font-size:18px;color:var(--ink);}
+    .demo-facade .pf-sub{font-size:12.5px;color:var(--muted);letter-spacing:.3px;margin-top:-6px;}
+    .demo-facade .pf-btn{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:30px;padding:11px 24px;}
+    @media(max-width:680px){.demo-facade{height:320px;}}
+  </style>
+  <script>
+    document.querySelectorAll('.demo-frame-wrap').forEach(function(wrap){
+      var iframe = wrap.querySelector('iframe'); if(!iframe) return;
+      var src = iframe.getAttribute('src'); if(!src) return;
+      iframe.removeAttribute('src'); iframe.style.display = 'none';
+      var fac = document.createElement('div');
+      fac.className = 'demo-facade';
+      fac.innerHTML = '<div class="pf-ico">&#9658;</div>' +
+                      '<div class="pf-txt">Vista previa de la demo</div>' +
+                      '<div class="pf-sub">Toca para cargarla aqu&iacute; &middot; o &aacute;brela en grande con el bot&oacute;n de arriba</div>' +
+                      '<div class="pf-btn">Cargar demo</div>';
+      fac.addEventListener('click', function(){
+        iframe.src = src; iframe.style.display = 'block'; fac.remove();
+      }, { once:true });
+      wrap.insertBefore(fac, iframe);
+    });
+  </script>
 </body>
 </html>
